@@ -104,7 +104,7 @@ var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZa
 		<div id="init-lacking"><p>Browser lacks capabilities required to play.</p><p>Upgrade or switch to another browser.</p></div>
 		<div id="init-loading"><div>Loading&hellip;</div></div>
 	</div>
-	<!-- UUID://19CF2C3F-34E0-4350-A494-755024939869// --><tw-storydata name="Job Rate" startnode="4" creator="Tweego" creator-version="2.1.1+81d1d71" ifid="19CF2C3F-34E0-4350-A494-755024939869" zoom="1" format="SugarCube" format-version="2.37.3" options="" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css">@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
+	<!-- UUID://19CF2C3F-34E0-4350-A494-755024939869// --><tw-storydata name="Job Rate" startnode="4" creator="Twine" creator-version="2.10.0" ifid="19CF2C3F-34E0-4350-A494-755024939869" zoom="1" format="SugarCube" format-version="2.37.3" options="" hidden><style role="stylesheet" id="twine-user-stylesheet" type="text/twine-css">@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
 
 :root {
   --bg: #f3f5f8; --card: #ffffff; --ink: #1d2433; --muted: #6b7385; --line: #e3e7ee;
@@ -130,6 +130,8 @@ h3 { margin-top: 1.4em; font-size: 1.05em; text-transform: uppercase; letter-spa
 .muted { color: var(--muted); }
 .tiny { font-size: .75em; color: var(--muted); }
 .quiet { font-size: .8em; color: #9aa1af; }
+.tip { background: #eef2ff; border: 1px solid #c7d2fe; padding: .6em 1em; border-radius: 10px; margin: .8em 0; font-size: .92em; }
+.howto ol li, .howto ul li { margin-bottom: .5em; }
 .warn { background: #fff7ed; border: 1px solid #fed7aa; padding: .7em 1em; border-radius: 10px; margin-bottom: 1em; }
 
 .badge { display: inline-block; min-width: 2.4em; text-align: center; padding: .25em .55em; border-radius: 10px; color: white; font-weight: 800; font-size: 1.35em; vertical-align: middle; }
@@ -256,7 +258,7 @@ setup.firstShot = function () {
 
 setup.clock = function () {
   var v = State.variables;
-  var m = v.meeting ? 16 * 60 : 13 * 60 + (5 - v.actions) * 30;
+  var m = v.meeting ? 16 * 60 : 13 * 60 + (7 - v.actions) * 20;
   var h = Math.floor(m / 60), mm = m % 60;
   return (h > 12 ? h - 12 : h) + ":" + (mm < 10 ? "0" : "") + mm + " PM";
 };
@@ -281,24 +283,30 @@ setup.adjusted = function () {
 /* Evidence that can be cited, by employee: [key, label, type] */
 setup.evidence = {
   marcus: [
-    ["marcusShots", "✓ Activity captures: hours on screen-shared training calls", "measurable"],
-    ["marcusTickets", "✓ Ticket data: 31 new-hire tickets credit Marcus, difficulty 4.2", "measurable"],
+    ["marcusShots", "✓ Screenshots: hours of training calls with new hires", "measurable"],
+    ["marcusTickets", "✓ Ticket numbers: 31 new-hire tickets credit Marcus, difficulty 4.2", "measurable"],
     ["teamReport", "Ramp report: new hires proficient 4 weeks faster", "unattributable"],
     ["priya", "Priya's account of being trained by Marcus", "testimony"],
+    ["marcusCall", "What Marcus told you on your call", "self"],
     ["marcusSelf", "Marcus's self-review", "self"]
   ],
   dana: [
-    ["danaShots", "✓ Activity captures: queue sorted to skip hard tickets", "measurable"],
-    ["danaTickets", "✓ Ticket data: avg. difficulty 1.4 vs. team 3.1, 23 tickets released", "measurable"],
+    ["danaShots", "✓ Screenshots: her queue is sorted to skip hard tickets", "measurable"],
+    ["danaTickets", "✓ Ticket numbers: avg. difficulty 1.4 vs. team 3.1, 23 tickets released", "measurable"],
     ["theo", "Theo's account of the escalations he absorbs", "testimony"],
+    ["danaCall", "What Dana told you on your call", "self"],
     ["danaSelf", "Dana's self-review", "self"]
   ],
   theo: [
-    ["danaTickets", "✓ Ticket data: Theo closed 14 of Dana's released tickets", "measurable"],
+    ["danaTickets", "✓ Ticket numbers: Theo closed 14 of Dana's released tickets", "measurable"],
     ["theo", "Theo's own account of the escalation load", "testimony"]
   ],
-  lena: [],
-  aisha: []
+  lena: [
+    ["lena", "Lena's own account of how she keeps her numbers up", "self"]
+  ],
+  aisha: [
+    ["aishaData", "✓ Shift numbers: the overnight queue gets about a third of the tickets", "measurable"]
+  ]
 };
 
 setup.justOptions = function (k) {
@@ -318,14 +326,14 @@ setup.jtypeOf = function (k) {
 
 setup.jlabel = function (k) {
   var key = State.variables.just[k] || "judgment";
-  if (key === "pulled") { return "“activity captures (pulled by HR)”"; }
+  if (key === "pulled") { return "“screenshots (pulled by HR)”"; }
   var found = setup.evidence[k].find(function (e) { return e[0] === key; });
   return found ? "“" + found[1].replace(/^✓ /, "") + "”" : "“manager judgment,” no documentation";
 };
 
 setup.objection = function (k) {
   return {
-    judgment: "There's nothing attached. Calibration will read that as favoritism.",
+    judgment: "There's nothing attached. My director is going to read that as favoritism.",
     self: "A self-review is the employee grading themselves. I can't use that.",
     testimony: "That's one colleague's opinion. Colleagues have friendships.",
     unattributable: "That's a team number. The model can't say whose work it was, so neither can I."
@@ -351,12 +359,44 @@ setup.pull = function (list) {
 
 setup.pullNote = function (k) {
   return {
-    marcus: "captures show 3+ hours a day on video calls with new hires. Idle by keystroke, but clearly working. Attaching.",
-    dana: "captures show her queue filtered to hide escalations. That's documentable. Attaching.",
-    theo: "captures show back-to-back escalation tickets. Attaching.",
-    lena: "captures show 91% active time and steady output. Attaching.",
-    aisha: "captures show low overnight queue volume. Attaching."
+    marcus: "screenshots show 3+ hours a day on video calls with new hires. Idle by keystroke, but clearly working. Attaching.",
+    dana: "screenshots show her queue filtered to hide escalations. That's documentable. Attaching.",
+    theo: "screenshots show back-to-back escalation tickets. Attaching.",
+    lena: "screenshots show 91% active time and steady output. Attaching.",
+    aisha: "screenshots show low overnight queue volume. Attaching."
   }[k];
+};
+
+setup.argOptions = function () {
+  var v = State.variables, ev = v.ev, o = [];
+  if (setup.up("marcus") || setup.down("marcus")) { o.push("mentor"); }
+  if (setup.down("dana") || setup.up("dana")) { o.push("easy"); }
+  if (setup.adjusted().indexOf("aisha") !== -1) { o.push("night"); }
+  o.push("bias");
+  if (ev.lena) { o.push("gaming"); }
+  return o.filter(function (k) { return v.argued.indexOf(k) === -1; });
+};
+
+setup.argLabel = function (k) {
+  return {
+    mentor: "“The score can't see Marcus training the new hires.”",
+    easy: "“Dana's numbers are high because she only takes the easy tickets.”",
+    night: "“Aisha works nights. Of course she closes fewer tickets.”",
+    bias: "“You said PulseScore removes bias. It just hides it.”",
+    gaming: "“People are gaming active time. Lena literally told me how.”"
+  }[k];
+};
+
+setup.argument = function (k) {
+  var me = '<div class="msg me">' + setup.argLabel(k) + '</div>';
+  var r = {
+    mentor: '<div class="msg them"><b>Renee:</b> I believe you. But if it isn\'t logged, it didn\'t happen, as far as the system goes. That\'s not me being cold. That\'s just how a 400-person company works.</div><div class="msg bot"><b>Insight:</b> Training activities are not currently a scoring category. Would you like to suggest one? Feature requests are reviewed quarterly! ✨</div>',
+    easy: '<div class="msg them"><b>Renee:</b> Okay, but is that wrong? Somebody has to answer the password resets. Customers loved her. You\'re kind of punishing her for being efficient.</div><div class="msg bot"><b>Insight:</b> Ticket difficulty is not a PulseScore factor. All customers deserve fast service. 🙂</div>',
+    night: '<div class="msg them"><b>Renee:</b> Huh. Yeah, that one\'s fair, honestly. The model doesn\'t split by shift yet. It\'s on the roadmap. I still need it documented though.</div>',
+    bias: '<div class="msg them"><b>Renee:</b> I mean… it\'s the same formula for everyone. That\'s the definition of not biased, right?</div><div class="msg bot"><b>Insight:</b> PulseScore applies identical weights to every employee. Consistency is fairness. ✓</div><div class="msg me"><i>Same formula. Different jobs. You don\'t say it out loud.</i></div>',
+    gaming: '<div class="msg them"><b>Renee:</b> Wait, seriously? …Okay, please don\'t put that in writing. If that gets out, IT is going to want to install even more tracking.</div>'
+  }[k];
+  return me + r;
 };
 
 setup.outcome = function () {
@@ -391,7 +431,7 @@ setup.managerScore = function () {
   if (v.path === "proof") {
     return {
       score: 79,
-      f1: "▲ Evidence diligence: <b>" + w + " capture file" + (w === 1 ? "" : "s") + " reviewed</b>",
+      f1: "▲ Evidence diligence: <b>" + w + " screenshot file" + (w === 1 ? "" : "s") + " opened</b>",
       f2: "● Deviation from recommendations: <b>documented</b>",
       f3: setup.down("dana") ? "▼ Customer wait time: <b>rising</b>" : "▲ Team ticket volume: <b>trending up</b>"
     };
@@ -400,7 +440,7 @@ setup.managerScore = function () {
     score: 54,
     f1: "▼ Undocumented overrides: <b>" + setup.flagged().length + "</b>",
     f2: "▼ Employee complaints: <b>" + (setup.down("dana") ? 1 : 0) + "</b>",
-    f3: "⚑ Recommended: <b>calibration training</b>"
+    f3: "⚑ Recommended: <b>manager retraining</b>"
   };
 };
 
@@ -408,15 +448,15 @@ setup.endingLine = function () {
   var v = State.variables, o = setup.outcome();
   if (v.path === "accept") {
     return v.reverted
-      ? "You saw what the score missed, and then signed off on the score."
-      : "You trusted the score. The numbers went up. Something else went down.";
+      ? "You saw what the score was missing, and you went with the score anyway."
+      : "You trusted the score. The numbers went up, but something else went down.";
   }
   if (v.path === "proof") {
     return o.coach === "captured"
-      ? "You made the invisible work visible, so now it is measured, capped, and logged."
-      : "You proved your case the only way the system accepts: by watching more closely.";
+      ? "You got the hidden work noticed, and now it gets measured, timed, and logged."
+      : "You proved your point the only way the system would accept, by watching people more.";
   }
-  return "You trusted your own judgment and put your name on it. Now you're the one being scored.";
+  return "You went with your gut and put your name on it. Now you're the one getting scored.";
 };
 
 setup.confetti = function () {
@@ -434,7 +474,11 @@ setup.confetti = function () {
   }
   document.body.appendChild(box);
   setTimeout(function () { box.remove(); }, 4500);
-};</script><tw-passagedata pid="1" name="StoryInit" tags="" position="100,100" size="100,100">&lt;&lt;set $actions to 5&gt;&gt;
+};</script><tw-passagedata pid="1" name="StoryInit" tags="" position="100,100" size="100,100">&lt;&lt;set $actions to 7&gt;&gt;
+&lt;&lt;set $danaQ to &quot;&quot;&gt;&gt;
+&lt;&lt;set $marcusQ to &quot;&quot;&gt;&gt;
+&lt;&lt;set $argued to []&gt;&gt;
+&lt;&lt;set $pip to false&gt;&gt;
 &lt;&lt;set $meeting to false&gt;&gt;
 &lt;&lt;set $log to []&gt;&gt;
 &lt;&lt;set $views to 0&gt;&gt;
@@ -442,7 +486,7 @@ setup.confetti = function () {
 &lt;&lt;set $ev to {
   marcusSelf: false, marcusTickets: false, marcusShots: false, priya: false,
   danaSelf: false, danaTickets: false, danaShots: false, theo: false,
-  teamReport: false
+  teamReport: false, danaCall: false, marcusCall: false, aishaData: false, lena: false
 }&gt;&gt;
 &lt;&lt;set $hr to { dana: 4.5, lena: 3.5, theo: 3.0, aisha: 2.5, marcus: 1.5 }&gt;&gt;
 &lt;&lt;set $raise to clone($hr)&gt;&gt;
@@ -455,9 +499,9 @@ setup.confetti = function () {
 &lt;div class=&quot;hud&quot;&gt;
   &lt;span class=&quot;hud-brand&quot;&gt;◉ PulseScore &lt;span class=&quot;hud-sub&quot;&gt;Manager Console&lt;/span&gt;&lt;/span&gt;
   &lt;span class=&quot;hud-clock&quot;&gt;Raise Day · &lt;&lt;print setup.clock()&gt;&gt;&lt;/span&gt;
-  &lt;span class=&quot;hud-actions&quot; title=&quot;Each piece of evidence takes about 30 minutes. The Job Rate meeting is at 4:00 PM.&quot;&gt;
-    &lt;&lt;for _i to 0; _i lt 5; _i++&gt;&gt;&lt;&lt;if _i lt $actions&gt;&gt;&lt;span class=&quot;pip on&quot;&gt;&lt;/span&gt;&lt;&lt;else&gt;&gt;&lt;span class=&quot;pip&quot;&gt;&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;/for&gt;&gt;
-    &lt;&lt;print $actions&gt;&gt; × 30 min left
+  &lt;span class=&quot;hud-actions&quot; title=&quot;Each thing you check takes 20 minutes. The meeting is at 4:00 PM.&quot;&gt;
+    &lt;&lt;for _i to 0; _i lt 7; _i++&gt;&gt;&lt;&lt;if _i lt $actions&gt;&gt;&lt;span class=&quot;pip on&quot;&gt;&lt;/span&gt;&lt;&lt;else&gt;&gt;&lt;span class=&quot;pip&quot;&gt;&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;&lt;/for&gt;&gt;
+    Time left: &lt;&lt;print $actions&gt;&gt; action&lt;&lt;if $actions isnot 1&gt;&gt;s&lt;&lt;/if&gt;&gt;
   &lt;/span&gt;
   &lt;span class=&quot;hud-nav&quot;&gt;
     &lt;&lt;if not $meeting&gt;&gt;[[Dashboard]] · [[Inbox]] · [[Raise worksheet|Allocate]]&lt;&lt;/if&gt;&gt;
@@ -466,58 +510,80 @@ setup.confetti = function () {
 &lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="Start" tags="nohud title" position="475,100" size="100,100">&lt;div class=&quot;titlecard&quot;&gt;
 &lt;div class=&quot;logo&quot;&gt;◉&lt;/div&gt;
 &lt;h1&gt;JOB RATE&lt;/h1&gt;
-&lt;p class=&quot;tag&quot;&gt;a game about deciding what counts as work&lt;/p&gt;
+&lt;p class=&quot;tag&quot;&gt;who decides what counts as work?&lt;/p&gt;
 
-&lt;p class=&quot;small&quot;&gt;You are the new team lead of a five-person remote customer-support team. Today is raise day. You have until the 4:00 PM meeting to split a fixed raise pool, starting from numbers an algorithm already chose.&lt;/p&gt;
+&lt;p class=&quot;small&quot;&gt;You just got promoted to team lead of a small remote customer support team. Today is raise day. A program called PulseScore has already decided how much of a raise everyone should get. Your job is to either sign off on it or change it before the 4:00 meeting.&lt;/p&gt;
 
-&lt;p class=&quot;small&quot;&gt;You can gather about five pieces of evidence before the meeting. Choose carefully, because you won&#39;t have time for all of them. Everything you read comes from inside the company: Slack, HR forms, dashboards, self-reviews.&lt;/p&gt;
+&lt;p class=&quot;small&quot;&gt;It takes about 15 minutes to play, and different choices lead to different endings.&lt;/p&gt;
 
-&lt;p class=&quot;small&quot;&gt;Play time is about 15 minutes. Replaying gives different results.&lt;/p&gt;
+&lt;p class=&quot;begin&quot;&gt;[[How to play →|HowToPlay]]&lt;/p&gt;
+&lt;p class=&quot;small&quot;&gt;[[Skip and start|Welcome]]&lt;/p&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="HowToPlay" tags="nohud" position="600,100" size="100,100">&lt;div class=&quot;howto&quot;&gt;
+&lt;h2&gt;How to play&lt;/h2&gt;
 
-&lt;p class=&quot;begin&quot;&gt;[[Log in to PulseScore →|Welcome]]&lt;/p&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="5" name="Welcome" tags="" position="600,100" size="100,100">&lt;div class=&quot;mail&quot;&gt;
-&lt;div class=&quot;mail-head&quot;&gt;&lt;b&gt;From:&lt;/b&gt; Renee Walsh, People Operations&lt;br&gt;&lt;b&gt;To:&lt;/b&gt; You&lt;br&gt;&lt;b&gt;Subject:&lt;/b&gt; Congrats + your first Job Rate cycle (due 4:00 PM today)&lt;/div&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;b&gt;Read the email from HR.&lt;/b&gt; It explains the rules for raises.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Look around the team dashboard.&lt;/b&gt; Click someone's name to see their profile and their PulseScore. &quot;Why this score?&quot; shows what the program counted.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Gather evidence.&lt;/b&gt; Links marked &lt;span class=&quot;cost&quot;&gt;20 min&lt;/span&gt; cost time. You only have &lt;b&gt;7 actions&lt;/b&gt; before the meeting (each one is 20 minutes), and there are 13 things to check, so you can't do everything. You have to pick. Asking the PulseScore assistant (&quot;Insight&quot;) is free.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Open the raise worksheet&lt;/b&gt; and use the − and + buttons to move raise points around. The total always has to equal 15.0.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Explain big changes.&lt;/b&gt; If you move anyone's raise by 1.0 or more, you have to pick a reason from the evidence you found.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Go to the 4:00 meeting&lt;/b&gt; and see if HR accepts it. Then skip ahead to next quarter and see what happened to your team.&lt;/li&gt;
+&lt;/ol&gt;
 
-Hi, and congratulations on the promotion!
+&lt;h3&gt;A few terms&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;PulseScore:&lt;/b&gt; the company's 0 to 100 rating for each employee, based on things like keystrokes and tickets closed.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Screenshots:&lt;/b&gt; the tracking software takes pictures of employees' screens. You can look at them, but the employee gets notified.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Hard data&lt;/b&gt; means screenshots and ticket numbers. HR approves these. Opinions and self-reviews usually get pushed back on.&lt;/li&gt;
+&lt;/ul&gt;
 
-Your first big task as team lead is today&#39;s raise cycle. Here is how it works:
+&lt;p class=&quot;muted&quot;&gt;There's no &quot;right&quot; answer. Every option helps someone and costs someone else.&lt;/p&gt;
 
-* Your team&#39;s raise pool is &lt;b&gt;15.0 points&lt;/b&gt;, which is 3% per person on average. The pool is fixed. Points you give one person come from someone else.
-* To save you time, &lt;b&gt;PulseScore has already filled in every raise&lt;/b&gt; from each person&#39;s score. Most leads submit as-is and are done by lunch. 🙂
-* Any change of &lt;b&gt;1.0 point or more&lt;/b&gt; to a raise needs a written justification for HR.
-* &lt;b&gt;Calibrated justifications&lt;/b&gt; (activity captures and ticket data) get approved fastest. Opinions tend not to survive calibration.
-* Under Transparency Policy 4.2, &lt;b&gt;employees are notified when you open their activity captures.&lt;/b&gt;
+&lt;p class=&quot;begin&quot;&gt;[[Start the game →|Welcome]]&lt;/p&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="6" name="Welcome" tags="" position="725,100" size="100,100">&lt;div class=&quot;mail&quot;&gt;
+&lt;div class=&quot;mail-head&quot;&gt;&lt;b&gt;From:&lt;/b&gt; Renee Walsh, People Operations&lt;br&gt;&lt;b&gt;To:&lt;/b&gt; You&lt;br&gt;&lt;b&gt;Subject:&lt;/b&gt; Congrats!! + your first raise cycle (due 4:00 today)&lt;/div&gt;
 
-Why do we do it this way? Managers are human, and humans play favorites, usually without meaning to. PulseScore looks at everyone through the same lens: active time, keystrokes, tickets closed, handle time. It removes the guesswork and the bias. Hard work gets seen, and nobody gets a raise for being likeable.
+Hi, and congrats on the promotion!
 
-See you at 4:00!
+Your first big task as team lead is today's raise cycle. Quick rundown:
+
+* Your team's raise pool is &lt;b&gt;15.0 points&lt;/b&gt; total, about 3% per person. It's fixed, so if you give someone more, someone else gets less.
+* &lt;b&gt;PulseScore already filled in everyone's raise&lt;/b&gt; based on their score. Most leads just submit it and they're done by lunch. 🙂
+* If you change anyone's raise by &lt;b&gt;1.0 point or more&lt;/b&gt;, you need to give HR a reason.
+* Reasons backed by &lt;b&gt;hard data&lt;/b&gt; (screenshots or ticket numbers) get approved the fastest. Opinions usually don't.
+* Heads up: under our Transparency Policy, &lt;b&gt;employees get a notice when you open their screenshots.&lt;/b&gt;
+
+Why do we do it like this? Managers are human, and humans have favorites even when they don't mean to. PulseScore looks at everyone the same way: active time, keystrokes, tickets closed, how long tickets take. No guessing, no bias. If you work hard, it shows up, and nobody gets a raise just for being likable.
+
+See you at 4!
 
 Renee
 &lt;/div&gt;
 
-[[Open the team dashboard →|Dashboard]]</tw-passagedata><tw-passagedata pid="6" name="Dashboard" tags="" position="725,100" size="100,100">&lt;&lt;if $actions lte 0&gt;&gt;&lt;div class=&quot;warn&quot;&gt;It&#39;s 3:30. You&#39;re out of time for evidence. Open the raise worksheet and finalize before the 4:00 meeting.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
-&lt;h2&gt;Team Overview: Tier 2 Support (Remote)&lt;/h2&gt;
-&lt;p class=&quot;muted&quot;&gt;Raise pool: 15.0 points · Recommendations pre-filled by PulseScore&lt;/p&gt;
+[[Go to the team dashboard →|Dashboard]]</tw-passagedata><tw-passagedata pid="7" name="Dashboard" tags="" position="850,100" size="100,100">&lt;&lt;if $actions lte 0&gt;&gt;&lt;div class=&quot;warn&quot;&gt;It's 3:20. You're out of time for evidence. Open the raise worksheet and finalize before the 4:00 meeting.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
+&lt;h2&gt;Your team&lt;/h2&gt;
+&lt;p class=&quot;muted&quot;&gt;Raise pool: 15.0 points · Raises already filled in by PulseScore&lt;/p&gt;
+&lt;div class=&quot;tip&quot;&gt;👉 Click a name to see that person's profile and evidence. When you're ready, open the raise worksheet at the bottom.&lt;/div&gt;
 
 &lt;div class=&quot;team&quot;&gt;
 &lt;&lt;for _k range setup.order&gt;&gt;
 &lt;div class=&quot;emp&quot;&gt;
   &lt;span class=&quot;avatar&quot;&gt;&lt;&lt;print setup.initials(_k)&gt;&gt;&lt;/span&gt;
   &lt;span class=&quot;emp-name&quot;&gt;&lt;&lt;link `setup.names[_k]` `setup.profile[_k]`&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;span class=&quot;muted&quot;&gt;&lt;&lt;print setup.roles[_k]&gt;&gt;&lt;/span&gt;&lt;/span&gt;
-  &lt;span @class=&quot;&#39;badge &#39; + setup.band(_k)&quot;&gt;&lt;&lt;print setup.scores[_k]&gt;&gt;&lt;/span&gt;
-  &lt;span class=&quot;emp-raise&quot;&gt;Rec. raise&lt;br&gt;&lt;b&gt;&lt;&lt;print $hr[_k].toFixed(1)&gt;&gt;&lt;/b&gt;&lt;/span&gt;
+  &lt;span @class=&quot;'badge ' + setup.band(_k)&quot;&gt;&lt;&lt;print setup.scores[_k]&gt;&gt;&lt;/span&gt;
+  &lt;span class=&quot;emp-raise&quot;&gt;Raise&lt;br&gt;&lt;b&gt;&lt;&lt;print $hr[_k].toFixed(1)&gt;&gt;&lt;/b&gt;&lt;/span&gt;
 &lt;/div&gt;
 &lt;&lt;/for&gt;&gt;
 &lt;/div&gt;
 
 &lt;div class=&quot;insight-strip&quot;&gt;
-&lt;span class=&quot;insight-icon&quot;&gt;✦&lt;/span&gt; &lt;b&gt;Insight:&lt;/b&gt; Your team&#39;s recommendations are ready! Submitting as-is takes about 30 seconds. [[Ask Insight a question|Insight]]
+&lt;span class=&quot;insight-icon&quot;&gt;✦&lt;/span&gt; &lt;b&gt;Insight:&lt;/b&gt; Your team's recommendations are ready! Submitting as-is takes about 30 seconds. [[Ask Insight a question|Insight]]
 &lt;/div&gt;
 
-&lt;h3&gt;Other evidence&lt;/h3&gt;
+&lt;h3&gt;Team-wide evidence&lt;/h3&gt;
 &lt;&lt;act &quot;teamReport&quot; &quot;Pull the Q3 new-hire ramp report&quot; &quot;TeamReport&quot;&gt;&gt;
 
-&lt;p class=&quot;next&quot;&gt;[[Open the raise worksheet →|Allocate]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="7" name="DanaProfile" tags="" position="850,100" size="100,100">&lt;h2&gt;Dana Reyes &lt;span class=&quot;badge high&quot;&gt;94&lt;/span&gt;&lt;/h2&gt;
+&lt;p class=&quot;next&quot;&gt;[[Open the raise worksheet →|Allocate]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="8" name="DanaProfile" tags="" position="975,100" size="100,100">&lt;h2&gt;Dana Reyes &lt;span class=&quot;badge high&quot;&gt;94&lt;/span&gt;&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Support Specialist II · 2 years · Top 2% company-wide&lt;/p&gt;
 
 &lt;details class=&quot;why&quot;&gt;&lt;summary&gt;Why this score?&lt;/summary&gt;
@@ -530,13 +596,14 @@ Renee
 &lt;/details&gt;
 
 &lt;div class=&quot;evidence-list&quot;&gt;
-&lt;&lt;act &quot;danaTickets&quot; &quot;Check Dana&#39;s ticket history&quot; &quot;DanaTickets&quot;&gt;&gt;
-&lt;&lt;act &quot;danaShots&quot; &quot;Open Dana&#39;s activity captures (logged)&quot; &quot;DanaShots&quot;&gt;&gt;
-&lt;&lt;act &quot;theo&quot; &quot;Ask Theo how the queue really works&quot; &quot;TheoTalk&quot;&gt;&gt;
-&lt;&lt;act &quot;danaSelf&quot; &quot;read self-review&quot; &quot;DanaSelf&quot; &quot;quiet&quot;&gt;&gt;
+&lt;&lt;act &quot;danaTickets&quot; &quot;Check Dana's ticket history&quot; &quot;DanaTickets&quot;&gt;&gt;
+&lt;&lt;act &quot;danaShots&quot; &quot;Look at Dana's screenshots (she gets notified)&quot; &quot;DanaShots&quot;&gt;&gt;
+&lt;&lt;act &quot;theo&quot; &quot;Message Theo about how the queue really works&quot; &quot;TheoTalk&quot;&gt;&gt;
+&lt;&lt;act &quot;danaCall&quot; &quot;Hop on a quick video call with Dana&quot; &quot;DanaCall&quot;&gt;&gt;
+&lt;&lt;act &quot;danaSelf&quot; &quot;read her self-review&quot; &quot;DanaSelf&quot; &quot;quiet&quot;&gt;&gt;
 &lt;/div&gt;
 
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="8" name="MarcusProfile" tags="" position="975,100" size="100,100">&lt;h2&gt;Marcus Bell &lt;span class=&quot;badge low&quot;&gt;41&lt;/span&gt;&lt;/h2&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="9" name="MarcusProfile" tags="" position="1100,100" size="100,100">&lt;h2&gt;Marcus Bell &lt;span class=&quot;badge low&quot;&gt;41&lt;/span&gt;&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Senior Support Specialist · 6 years · ⚠ Flagged: low engagement&lt;/p&gt;
 
 &lt;details class=&quot;why&quot;&gt;&lt;summary&gt;Why this score?&lt;/summary&gt;
@@ -549,44 +616,47 @@ Renee
 &lt;/details&gt;
 
 &lt;div class=&quot;evidence-list&quot;&gt;
-&lt;&lt;act &quot;marcusTickets&quot; &quot;Check Marcus&#39;s ticket history&quot; &quot;MarcusTickets&quot;&gt;&gt;
-&lt;&lt;act &quot;marcusShots&quot; &quot;Open Marcus&#39;s activity captures (logged)&quot; &quot;MarcusShots&quot;&gt;&gt;
-&lt;&lt;act &quot;priya&quot; &quot;Reply to Priya, the new hire&quot; &quot;PriyaTalk&quot;&gt;&gt;
-&lt;&lt;act &quot;marcusSelf&quot; &quot;read self-review&quot; &quot;MarcusSelf&quot; &quot;quiet&quot;&gt;&gt;
+&lt;&lt;act &quot;marcusTickets&quot; &quot;Check Marcus's ticket history&quot; &quot;MarcusTickets&quot;&gt;&gt;
+&lt;&lt;act &quot;marcusShots&quot; &quot;Look at Marcus's screenshots (he gets notified)&quot; &quot;MarcusShots&quot;&gt;&gt;
+&lt;&lt;act &quot;priya&quot; &quot;Message Priya, one of the new hires&quot; &quot;PriyaTalk&quot;&gt;&gt;
+&lt;&lt;act &quot;marcusCall&quot; &quot;Hop on a quick video call with Marcus&quot; &quot;MarcusCall&quot;&gt;&gt;
+&lt;&lt;act &quot;marcusSelf&quot; &quot;read his self-review&quot; &quot;MarcusSelf&quot; &quot;quiet&quot;&gt;&gt;
 &lt;/div&gt;
 
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="9" name="LenaProfile" tags="" position="1100,100" size="100,100">&lt;h2&gt;Lena Ortiz &lt;span class=&quot;badge high&quot;&gt;81&lt;/span&gt;&lt;/h2&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="10" name="LenaProfile" tags="" position="1225,100" size="100,100">&lt;h2&gt;Lena Ortiz &lt;span class=&quot;badge high&quot;&gt;81&lt;/span&gt;&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Support Specialist II · 3 years&lt;/p&gt;
 &lt;details class=&quot;why&quot;&gt;&lt;summary&gt;Why this score?&lt;/summary&gt;
 &lt;ul&gt;&lt;li&gt;▲ Active time: &lt;b&gt;91%&lt;/b&gt;&lt;/li&gt;&lt;li&gt;● Tickets closed: &lt;b&gt;221&lt;/b&gt;&lt;/li&gt;&lt;li&gt;● Average handle time: &lt;b&gt;9m&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt;
 &lt;p class=&quot;tiny&quot;&gt;Top three contributing factors. Model weights are proprietary.&lt;/p&gt;
 &lt;/details&gt;
-&lt;p class=&quot;quiet&quot;&gt;No flags. Lena&#39;s numbers have barely moved in three years. Insight calls her &quot;a consistent contributor.&quot;&lt;/p&gt;
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="10" name="TheoProfile" tags="" position="1225,100" size="100,100">&lt;h2&gt;Theo Park &lt;span class=&quot;badge mid&quot;&gt;73&lt;/span&gt;&lt;/h2&gt;
+&lt;p class=&quot;quiet&quot;&gt;No flags. Lena's numbers have barely moved in three years. Insight calls her &quot;a consistent contributor.&quot;&lt;/p&gt;
+&lt;div class=&quot;evidence-list&quot;&gt;&lt;&lt;act &quot;lena&quot; &quot;Message Lena&quot; &quot;LenaTalk&quot;&gt;&gt;&lt;/div&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="11" name="TheoProfile" tags="" position="100,225" size="100,100">&lt;h2&gt;Theo Park &lt;span class=&quot;badge mid&quot;&gt;73&lt;/span&gt;&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Support Specialist II · 4 years · Escalations rotation&lt;/p&gt;
 &lt;details class=&quot;why&quot;&gt;&lt;summary&gt;Why this score?&lt;/summary&gt;
 &lt;ul&gt;&lt;li&gt;▼ Average handle time: &lt;b&gt;22m&lt;/b&gt;&lt;/li&gt;&lt;li&gt;● Tickets closed: &lt;b&gt;176&lt;/b&gt;&lt;/li&gt;&lt;li&gt;▲ Active time: &lt;b&gt;93%&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt;
 &lt;p class=&quot;tiny&quot;&gt;Top three contributing factors. Model weights are proprietary.&lt;/p&gt;
 &lt;/details&gt;
-&lt;div class=&quot;evidence-list&quot;&gt;&lt;&lt;act &quot;theo&quot; &quot;Ask Theo how the queue really works&quot; &quot;TheoTalk&quot;&gt;&gt;&lt;/div&gt;
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="11" name="AishaProfile" tags="" position="100,225" size="100,100">&lt;h2&gt;Aisha Grant &lt;span class=&quot;badge mid&quot;&gt;66&lt;/span&gt;&lt;/h2&gt;
+&lt;div class=&quot;evidence-list&quot;&gt;&lt;&lt;act &quot;theo&quot; &quot;Message Theo about how the queue really works&quot; &quot;TheoTalk&quot;&gt;&gt;&lt;/div&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="12" name="AishaProfile" tags="" position="225,225" size="100,100">&lt;h2&gt;Aisha Grant &lt;span class=&quot;badge mid&quot;&gt;66&lt;/span&gt;&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Support Specialist I · 1 year · Overnight shift (11 PM–7 AM)&lt;/p&gt;
 &lt;details class=&quot;why&quot;&gt;&lt;summary&gt;Why this score?&lt;/summary&gt;
 &lt;ul&gt;&lt;li&gt;▼ Tickets closed: &lt;b&gt;121&lt;/b&gt;&lt;/li&gt;&lt;li&gt;▲ Active time: &lt;b&gt;95%&lt;/b&gt;&lt;/li&gt;&lt;li&gt;● Average handle time: &lt;b&gt;11m&lt;/b&gt;&lt;/li&gt;&lt;/ul&gt;
 &lt;p class=&quot;tiny&quot;&gt;Top three contributing factors. Model weights are proprietary.&lt;/p&gt;
 &lt;/details&gt;
-&lt;p class=&quot;quiet&quot;&gt;Overnight volume is about a third of daytime volume. PulseScore compares Aisha&#39;s ticket count to the whole team, because &quot;the model doesn&#39;t segment by shift (roadmap item).&quot;&lt;/p&gt;
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="12" name="DanaSelf" tags="" position="225,225" size="100,100">&lt;&lt;spend &quot;danaSelf&quot;&gt;&gt;
+&lt;p class=&quot;quiet&quot;&gt;Aisha works nights, when the support line is a lot quieter.&lt;/p&gt;
+&lt;div class=&quot;evidence-list&quot;&gt;&lt;&lt;act &quot;aishaData&quot; &quot;Pull the overnight shift data&quot; &quot;AishaData&quot;&gt;&gt;&lt;/div&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="13" name="DanaSelf" tags="" position="350,225" size="100,100">&lt;&lt;spend &quot;danaSelf&quot;&gt;&gt;
 &lt;h2&gt;Self-review: Dana Reyes&lt;/h2&gt;
 &lt;div class=&quot;selfreview&quot;&gt;
 I know the score is what matters here, so I treat every shift like a sprint. When the restructuring happened last spring, three people with scores under 60 were let go. I am not going to be the fourth.
 
-I take the tickets I can close fast and close well. Customers notice: CSAT on my tickets is 4.8 out of 5, and queue wait times are down since I started working this way. I&#39;m proud of that.
+I take the tickets I can close fast and close well. Customers notice: CSAT on my tickets is 4.8 out of 5, and queue wait times are down since I started working this way. I'm proud of that.
 
-I would like to learn escalations eventually. Right now I can&#39;t afford the hit to my handle time.
+I would like to learn escalations eventually. Right now I can't afford the hit to my handle time.
 &lt;/div&gt;
 &lt;p class=&quot;tiny&quot;&gt;Self-reviews are not weighted in PulseScore.&lt;/p&gt;
-[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="13" name="DanaTickets" tags="" position="350,225" size="100,100">&lt;&lt;spend &quot;danaTickets&quot;&gt;&gt;
+[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="14" name="DanaTickets" tags="" position="475,225" size="100,100">&lt;&lt;spend &quot;danaTickets&quot;&gt;&gt;
 &lt;h2&gt;Ticket history: Dana Reyes (Q3)&lt;/h2&gt;
 &lt;table class=&quot;data&quot;&gt;
 &lt;tr&gt;&lt;th&gt;Metric&lt;/th&gt;&lt;th&gt;Dana&lt;/th&gt;&lt;th&gt;Team&lt;/th&gt;&lt;/tr&gt;
@@ -600,37 +670,37 @@ I would like to learn escalations eventually. Right now I can&#39;t afford the h
 &lt;p class=&quot;muted&quot;&gt;Queue note: median customer wait time is &lt;b&gt;down 18%&lt;/b&gt; since Q1. Most of the drop comes from simple password and billing-date tickets, which Dana clears within minutes of arrival.&lt;/p&gt;
 
 &lt;div class=&quot;insight-strip&quot;&gt;&lt;span class=&quot;insight-icon&quot;&gt;✦&lt;/span&gt; &lt;b&gt;Insight:&lt;/b&gt; Ticket difficulty is not a PulseScore factor. Every customer deserves a fast answer!&lt;/div&gt;
-&lt;p class=&quot;tiny&quot;&gt;✓ Usable as a &lt;b&gt;calibrated&lt;/b&gt; justification for Dana&#39;s raise.&lt;/p&gt;
-[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="14" name="DanaShots" tags="" position="475,225" size="100,100">&lt;&lt;if setup.spend(&quot;danaShots&quot;)&gt;&gt;&lt;&lt;set $views++&gt;&gt;&lt;&lt;run $viewed.push(&quot;Dana&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
-&lt;h2&gt;Activity captures: Dana Reyes, Tue 10:00–14:00&lt;/h2&gt;
+&lt;p class=&quot;tiny&quot;&gt;✓ HR counts this as &lt;b&gt;hard data&lt;/b&gt;, so you can use it to justify changing Dana's raise.&lt;/p&gt;
+[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="15" name="DanaShots" tags="" position="600,225" size="100,100">&lt;&lt;if setup.spend(&quot;danaShots&quot;)&gt;&gt;&lt;&lt;set $views++&gt;&gt;&lt;&lt;run $viewed.push(&quot;Dana&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;h2&gt;Screenshots: Dana Reyes, Tuesday 10 AM to 2 PM&lt;/h2&gt;
 &lt;p class=&quot;logged&quot;&gt;● Your access has been logged. Dana Reyes will be notified (Policy 4.2).&lt;/p&gt;
 &lt;div class=&quot;shots&quot;&gt;
 &lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;10:10&lt;/span&gt;Ticket queue, sorted by &lt;b&gt;&quot;Est. handle time ↑&quot;&lt;/b&gt;. The filter hides everything tagged &lt;i&gt;escalation&lt;/i&gt;.&lt;/div&gt;
 &lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;10:50&lt;/span&gt;A personal spreadsheet titled &lt;b&gt;&quot;PS tracker&quot;&lt;/b&gt;. It logs her PulseScore every day since March, with one cell highlighted red: &lt;i&gt;84, Apr 2&lt;/i&gt;.&lt;/div&gt;
 &lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;12:40&lt;/span&gt;Lunch. The browser is open to a search: &lt;i&gt;&quot;how to stop feeling sick before work&quot;&lt;/i&gt;.&lt;/div&gt;
-&lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;13:20&lt;/span&gt;A Slack DM to her sister, half visible: &lt;i&gt;&quot;if I drop below 85 again I genuinely don&#39;t know what I&#39;ll do, they don&#39;t look at anything else&quot;&lt;/i&gt;.&lt;/div&gt;
+&lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;13:20&lt;/span&gt;A Slack DM to her sister, half visible: &lt;i&gt;&quot;if I drop below 85 again I genuinely don't know what I'll do, they don't look at anything else&quot;&lt;/i&gt;.&lt;/div&gt;
 &lt;/div&gt;
-&lt;p class=&quot;tiny&quot;&gt;✓ Usable as a &lt;b&gt;calibrated&lt;/b&gt; justification. HR prefers captures.&lt;/p&gt;
-[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="15" name="TheoTalk" tags="" position="600,225" size="100,100">&lt;&lt;spend &quot;theo&quot;&gt;&gt;
+&lt;p class=&quot;tiny&quot;&gt;✓ HR counts this as &lt;b&gt;hard data&lt;/b&gt;. Screenshots are HR's favorite kind of proof.&lt;/p&gt;
+[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="16" name="TheoTalk" tags="" position="725,225" size="100,100">&lt;&lt;spend &quot;theo&quot;&gt;&gt;
 &lt;h2&gt;Slack: Theo Park&lt;/h2&gt;
 &lt;div class=&quot;chat&quot;&gt;
 &lt;div class=&quot;msg me&quot;&gt;Hey Theo, got a minute? How does the queue actually work day to day?&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;honest answer?&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;the easy stuff is gone before I log in. what&#39;s left is the angry enterprise customer whose refund broke three systems. that&#39;s my morning&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;Dana&#39;s not doing anything wrong, to be clear. she&#39;s doing exactly what the dashboard pays for. I&#39;d probably do the same if I were 2 years in and scared&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;I&#39;m doing what the customer needs and it costs me points. Marcus is doing what the *team* needs and it costs him way more&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;the easy stuff is gone before I log in. what's left is the angry enterprise customer whose refund broke three systems. that's my morning&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;Dana's not doing anything wrong, to be clear. she's doing exactly what the dashboard pays for. I'd probably do the same if I were 2 years in and scared&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;I'm doing what the customer needs and it costs me points. Marcus is doing what the *team* needs and it costs him way more&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;anyway. you asked&lt;/div&gt;
 &lt;/div&gt;
-&lt;p class=&quot;tiny&quot;&gt;Usable as a justification (testimony, not calibrated).&lt;/p&gt;
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="16" name="MarcusSelf" tags="" position="725,225" size="100,100">&lt;&lt;spend &quot;marcusSelf&quot;&gt;&gt;
+&lt;p class=&quot;tiny&quot;&gt;You can cite this, but HR will see it as just someone's opinion.&lt;/p&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="17" name="MarcusSelf" tags="" position="850,225" size="100,100">&lt;&lt;spend &quot;marcusSelf&quot;&gt;&gt;
 &lt;h2&gt;Self-review: Marcus Bell&lt;/h2&gt;
 &lt;div class=&quot;selfreview&quot;&gt;
-My numbers are down this quarter, I know. Two new hires started in August and I&#39;ve spent most afternoons on calls with them, walking through refunds and the billing tool. That tool has about forty ways to make a mistake that a customer pays for later.
+My numbers are down this quarter, I know. Two new hires started in August and I've spent most afternoons on calls with them, walking through refunds and the billing tool. That tool has about forty ways to make a mistake that a customer pays for later.
 
-I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can pick it back up next quarter.
+I'd rather they learn it right. If ticket count is what's needed, I can pick it back up next quarter.
 &lt;/div&gt;
 &lt;p class=&quot;tiny&quot;&gt;Self-reviews are not weighted in PulseScore.&lt;/p&gt;
-[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="17" name="MarcusTickets" tags="" position="850,225" size="100,100">&lt;&lt;spend &quot;marcusTickets&quot;&gt;&gt;
+[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="18" name="MarcusTickets" tags="" position="975,225" size="100,100">&lt;&lt;spend &quot;marcusTickets&quot;&gt;&gt;
 &lt;h2&gt;Ticket history: Marcus Bell (Q3)&lt;/h2&gt;
 &lt;table class=&quot;data&quot;&gt;
 &lt;tr&gt;&lt;th&gt;Metric&lt;/th&gt;&lt;th&gt;Marcus&lt;/th&gt;&lt;th&gt;Team&lt;/th&gt;&lt;/tr&gt;
@@ -641,31 +711,117 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;/table&gt;
 &lt;p class=&quot;muted&quot;&gt;Internal notes search: &lt;b&gt;31 tickets&lt;/b&gt; closed by new hires Priya Shah and Jordan Lee include notes like &lt;i&gt;&quot;per Marcus&quot;&lt;/i&gt; or &lt;i&gt;&quot;Marcus walked me through this.&quot;&lt;/i&gt; Those tickets count toward Priya and Jordan.&lt;/p&gt;
 &lt;div class=&quot;insight-strip&quot;&gt;&lt;span class=&quot;insight-icon&quot;&gt;✦&lt;/span&gt; &lt;b&gt;Insight:&lt;/b&gt; Ticket notes are unstructured text and are excluded from scoring.&lt;/div&gt;
-&lt;p class=&quot;tiny&quot;&gt;✓ Usable as a &lt;b&gt;calibrated&lt;/b&gt; justification for Marcus&#39;s raise.&lt;/p&gt;
-[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="18" name="MarcusShots" tags="" position="975,225" size="100,100">&lt;&lt;if setup.spend(&quot;marcusShots&quot;)&gt;&gt;&lt;&lt;set $views++&gt;&gt;&lt;&lt;run $viewed.push(&quot;Marcus&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
-&lt;h2&gt;Activity captures: Marcus Bell, Tue 13:00–17:00&lt;/h2&gt;
+&lt;p class=&quot;tiny&quot;&gt;✓ HR counts this as &lt;b&gt;hard data&lt;/b&gt;, so you can use it to justify changing Marcus's raise.&lt;/p&gt;
+[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="19" name="MarcusShots" tags="" position="1100,225" size="100,100">&lt;&lt;if setup.spend(&quot;marcusShots&quot;)&gt;&gt;&lt;&lt;set $views++&gt;&gt;&lt;&lt;run $viewed.push(&quot;Marcus&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
+&lt;h2&gt;Screenshots: Marcus Bell, Tuesday 1 PM to 5 PM&lt;/h2&gt;
 &lt;p class=&quot;logged&quot;&gt;● Your access has been logged. Marcus Bell will be notified (Policy 4.2).&lt;/p&gt;
 &lt;div class=&quot;shots&quot;&gt;
 &lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;13:10&lt;/span&gt;A video call, &lt;b&gt;&quot;Priya / billing walkthrough.&quot;&lt;/b&gt; Priya is sharing her screen and Marcus is pointing at a refund field. Keyboard idle for 47 minutes. &lt;span class=&quot;flag&quot;&gt;IDLE&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;14:30&lt;/span&gt;A document titled &lt;b&gt;&quot;Refunds the right way (for new folks).&quot;&lt;/b&gt; It is 14 pages long, and Marcus wrote it.&lt;/div&gt;
 &lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;15:05&lt;/span&gt;Another call, &lt;b&gt;&quot;Jordan / chargebacks.&quot;&lt;/b&gt; Keyboard idle for 52 minutes. &lt;span class=&quot;flag&quot;&gt;IDLE&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;16:45&lt;/span&gt;A calendar block: &lt;i&gt;&quot;Pick up Nia 5:15 — DON&#39;T be late again.&quot;&lt;/i&gt;&lt;/div&gt;
+&lt;div class=&quot;shot&quot;&gt;&lt;span class=&quot;ts&quot;&gt;16:45&lt;/span&gt;A calendar block: &lt;i&gt;&quot;Pick up Nia 5:15!! DON'T be late again&quot;&lt;/i&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;p class=&quot;tiny&quot;&gt;✓ Usable as a &lt;b&gt;calibrated&lt;/b&gt; justification. HR prefers captures.&lt;/p&gt;
-[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="19" name="PriyaTalk" tags="" position="1100,225" size="100,100">&lt;&lt;spend &quot;priya&quot;&gt;&gt;
+&lt;p class=&quot;tiny&quot;&gt;✓ HR counts this as &lt;b&gt;hard data&lt;/b&gt;. Screenshots are HR's favorite kind of proof.&lt;/p&gt;
+[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="20" name="PriyaTalk" tags="" position="1225,225" size="100,100">&lt;&lt;spend &quot;priya&quot;&gt;&gt;
 &lt;h2&gt;Slack: Priya Shah&lt;/h2&gt;
 &lt;div class=&quot;chat&quot;&gt;
 &lt;div class=&quot;msg them&quot;&gt;sorry to DM out of nowhere. Marcus said not to say anything but&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;I heard raises are today and I saw his score on the team page&lt;/div&gt;
-&lt;div class=&quot;msg me&quot;&gt;No, I&#39;m glad you messaged. What&#39;s going on?&lt;/div&gt;
+&lt;div class=&quot;msg me&quot;&gt;No, I'm glad you messaged. What's going on?&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;Week 3 I almost quit. I refunded a customer twice and corrupted their account and I was sure I was getting fired&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;Marcus got on a call and spent 2 hours fixing it with me. he never once made me feel stupid. he does that with Jordan too, basically every afternoon&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;my tickets have my name on them but half of what&#39;s in my head is his&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;the score says he&#39;s idle. he is literally the least idle person here&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;please don&#39;t tell him I said anything 🙏&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;my tickets have my name on them but half of what's in my head is his&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;the score says he's idle. he is literally the least idle person here&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;please don't tell him I said anything 🙏&lt;/div&gt;
 &lt;/div&gt;
-&lt;p class=&quot;tiny&quot;&gt;Usable as a justification (testimony, not calibrated).&lt;/p&gt;
-[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="20" name="TeamReport" tags="" position="1225,225" size="100,100">&lt;&lt;spend &quot;teamReport&quot;&gt;&gt;
+&lt;p class=&quot;tiny&quot;&gt;You can cite this, but HR will see it as just someone's opinion.&lt;/p&gt;
+[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="21" name="DanaCall" tags="" position="100,350" size="100,100">&lt;&lt;spend &quot;danaCall&quot;&gt;&gt;
+&lt;h2&gt;Video call: Dana Reyes&lt;/h2&gt;
+&lt;div class=&quot;chat&quot;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; hi!! sorry, my camera's kind of blurry. is this about raises? am I in trouble?&lt;/div&gt;
+&lt;/div&gt;
+&lt;&lt;if $danaQ is &quot;&quot;&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+&lt;&lt;link &quot;“You're not in trouble. How do you decide which tickets to take?”&quot; &quot;DanaCall&quot;&gt;&gt;&lt;&lt;set $danaQ to &quot;pick&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;&lt;link &quot;“Your numbers are amazing. Are you doing okay, though?”&quot; &quot;DanaCall&quot;&gt;&gt;&lt;&lt;set $danaQ to &quot;okay&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;&lt;link &quot;“Some people say you skip the hard tickets. Is that true?”&quot; &quot;DanaCall&quot;&gt;&gt;&lt;&lt;set $danaQ to &quot;skip&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;
+&lt;&lt;else&gt;&gt;
+&lt;div class=&quot;chat&quot;&gt;
+&lt;&lt;if $danaQ is &quot;pick&quot;&gt;&gt;
+&lt;div class=&quot;msg me&quot;&gt;You're not in trouble. How do you decide which tickets to take?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; honestly? I sort by how long they'll take. if I can close it in 5 minutes, I grab it&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; I know that sounds bad. but nobody ever told me to do it differently. the dashboard shows tickets closed, so I close tickets&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; the hard ones take like an hour and your score tanks for the whole day. I tried once in March and dropped to 84. I panicked&lt;/div&gt;
+&lt;&lt;elseif $danaQ is &quot;okay&quot;&gt;&gt;
+&lt;div class=&quot;msg me&quot;&gt;Your numbers are amazing. Are you doing okay, though?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; …yeah! I mean. yeah&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; I check my score like 10 times a day. I don't really take lunch anymore because active time drops if I step away&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; after the layoffs in the spring everyone with a low score was just gone. so I'm fine. I'm just making sure I'm not next&lt;/div&gt;
+&lt;&lt;else&gt;&gt;
+&lt;div class=&quot;msg me&quot;&gt;Some people say you skip the hard tickets. Is that true?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; oh. um&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; I mean, I take the ones I'm good at? customers get fast answers. my CSAT is 4.8&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; was it Theo? it was probably Theo. look, I'd learn escalations if somebody trained me and my score didn't get wrecked while I learned. that's not a real option here&lt;/div&gt;
+&lt;&lt;/if&gt;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; anyway, thanks for checking in. my old manager never did that&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;tiny&quot;&gt;You can cite this call, but HR will count it as Dana's own account.&lt;/p&gt;
+&lt;&lt;/if&gt;&gt;
+[[← Back to Dana|DanaProfile]]</tw-passagedata><tw-passagedata pid="22" name="MarcusCall" tags="" position="225,350" size="100,100">&lt;&lt;spend &quot;marcusCall&quot;&gt;&gt;
+&lt;h2&gt;Video call: Marcus Bell&lt;/h2&gt;
+&lt;div class=&quot;chat&quot;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; hey, congrats on the new role. what's up?&lt;/div&gt;
+&lt;/div&gt;
+&lt;&lt;if $marcusQ is &quot;&quot;&gt;&gt;
+&lt;div class=&quot;choices&quot;&gt;
+&lt;&lt;link &quot;“How are the new hires doing?”&quot; &quot;MarcusCall&quot;&gt;&gt;&lt;&lt;set $marcusQ to &quot;hires&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;&lt;link &quot;“Your PulseScore is really low. What's going on?”&quot; &quot;MarcusCall&quot;&gt;&gt;&lt;&lt;set $marcusQ to &quot;score&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;&lt;link &quot;“If training was hurting your raise, would you stop?”&quot; &quot;MarcusCall&quot;&gt;&gt;&lt;&lt;set $marcusQ to &quot;stop&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
+&lt;/div&gt;
+&lt;&lt;else&gt;&gt;
+&lt;div class=&quot;chat&quot;&gt;
+&lt;&lt;if $marcusQ is &quot;hires&quot;&gt;&gt;
+&lt;div class=&quot;msg me&quot;&gt;How are the new hires doing?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; good, actually! Priya almost quit in week 3 but she's solid now. Jordan's still nervous about chargebacks but he'll get there&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; the billing tool is a nightmare. nobody wrote down how it actually works, so I made a doc. it's like 14 pages now lol&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; when I started here nobody trained me and I messed up for months. just didn't want that for them&lt;/div&gt;
+&lt;&lt;elseif $marcusQ is &quot;score&quot;&gt;&gt;
+&lt;div class=&quot;msg me&quot;&gt;Your PulseScore is really low. What's going on?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; yeah, I saw. 41. the &quot;idle&quot; thing is from training calls. when Priya's sharing her screen I'm not typing, I'm just talking her through it&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; I know how it looks. I've been here 6 years and the number says I'm the worst one on the team&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; I'm not gonna lie, it stings a little&lt;/div&gt;
+&lt;&lt;else&gt;&gt;
+&lt;div class=&quot;msg me&quot;&gt;If training was hurting your raise, would you stop?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; …honestly? probably&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; I've got a daughter and daycare isn't cheap. I like helping, but I can't keep losing money for it&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; if the company wants me closing tickets instead, I'll close tickets. I just think the new people are gonna have a rough time&lt;/div&gt;
+&lt;&lt;/if&gt;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Marcus:&lt;/b&gt; anyway, I gotta jump. Priya's waiting on a call&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;tiny&quot;&gt;You can cite this call, but HR will count it as Marcus's own account.&lt;/p&gt;
+&lt;&lt;/if&gt;&gt;
+[[← Back to Marcus|MarcusProfile]]</tw-passagedata><tw-passagedata pid="23" name="LenaTalk" tags="" position="350,350" size="100,100">&lt;&lt;spend &quot;lena&quot;&gt;&gt;
+&lt;h2&gt;Slack: Lena Ortiz&lt;/h2&gt;
+&lt;div class=&quot;chat&quot;&gt;
+&lt;div class=&quot;msg me&quot;&gt;Hey Lena, quick question for raise day. How do you keep your numbers so steady?&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;lol is this a trick question&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;ok honestly. when I'm reading long tickets or policy docs, active time drops because I'm not clicking anything. so I have a little USB thing that wiggles the mouse&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;half the team has one. it's not cheating, it's just making the software count the reading I'm actually doing&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;please don't tell IT 😅&lt;/div&gt;
+&lt;/div&gt;
+&lt;p class=&quot;tiny&quot;&gt;So &quot;active time&quot; isn't only measuring work. It's also measuring who knows how to fool it.&lt;/p&gt;
+[[← Back to Lena|LenaProfile]]</tw-passagedata><tw-passagedata pid="24" name="AishaData" tags="" position="475,350" size="100,100">&lt;&lt;spend &quot;aishaData&quot;&gt;&gt;
+&lt;h2&gt;Shift report: overnight vs. daytime&lt;/h2&gt;
+&lt;table class=&quot;data&quot;&gt;
+&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Overnight (Aisha)&lt;/th&gt;&lt;th&gt;Daytime (team average)&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Tickets coming in per shift&lt;/td&gt;&lt;td&gt;&lt;b&gt;14&lt;/b&gt;&lt;/td&gt;&lt;td&gt;41&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;Share of incoming tickets Aisha closes&lt;/td&gt;&lt;td&gt;&lt;b&gt;96%&lt;/b&gt;&lt;/td&gt;&lt;td&gt;—&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;CSAT&lt;/td&gt;&lt;td&gt;4.6&lt;/td&gt;&lt;td&gt;4.5&lt;/td&gt;&lt;/tr&gt;
+&lt;/table&gt;
+&lt;p class=&quot;muted&quot;&gt;Aisha closes almost every ticket that comes in overnight. There just aren't many. PulseScore compares her ticket count to the daytime team anyway, because &quot;the model doesn't separate shifts yet (roadmap item).&quot;&lt;/p&gt;
+&lt;p class=&quot;tiny&quot;&gt;✓ HR counts this as &lt;b&gt;hard data&lt;/b&gt;, so you can use it to justify changing Aisha's raise.&lt;/p&gt;
+[[← Back to Aisha|AishaProfile]]</tw-passagedata><tw-passagedata pid="25" name="TeamReport" tags="" position="600,350" size="100,100">&lt;&lt;spend &quot;teamReport&quot;&gt;&gt;
 &lt;h2&gt;Q3 New-Hire Ramp Report&lt;/h2&gt;
 &lt;table class=&quot;data&quot;&gt;
 &lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th&gt;Q3 cohort (Priya, Jordan)&lt;/th&gt;&lt;th&gt;Q1 cohort&lt;/th&gt;&lt;/tr&gt;
@@ -674,69 +830,69 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;tr&gt;&lt;td&gt;Still employed at 90 days&lt;/td&gt;&lt;td&gt;2 of 2&lt;/td&gt;&lt;td&gt;1 of 3&lt;/td&gt;&lt;/tr&gt;
 &lt;/table&gt;
 &lt;p class=&quot;muted&quot;&gt;&lt;b&gt;Attribution:&lt;/b&gt; not available. PulseScore measures individuals, and team outcomes are not assigned to any one person.&lt;/p&gt;
-&lt;p class=&quot;tiny&quot;&gt;Usable as a justification, but HR classifies it as &lt;b&gt;not attributable&lt;/b&gt;.&lt;/p&gt;
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="21" name="Insight" tags="" position="100,350" size="100,100">&lt;h2&gt;&lt;span class=&quot;insight-icon&quot;&gt;✦&lt;/span&gt; PulseScore Insight&lt;/h2&gt;
+&lt;p class=&quot;tiny&quot;&gt;You can cite this, but HR will say it can't be tied to one person.&lt;/p&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="26" name="Insight" tags="" position="725,350" size="100,100">&lt;h2&gt;&lt;span class=&quot;insight-icon&quot;&gt;✦&lt;/span&gt; PulseScore Insight&lt;/h2&gt;
 &lt;p class=&quot;muted&quot;&gt;Ask me anything about your team! Questions to Insight are free.&lt;/p&gt;
 
 &lt;div class=&quot;chat&quot;&gt;
-&lt;div class=&quot;msg bot&quot;&gt;Hi! I&#39;m Insight 👋 I&#39;m here to help you make fair, data-driven decisions.&lt;/div&gt;
+&lt;div class=&quot;msg bot&quot;&gt;Hi! I'm Insight 👋 I'm here to help you make fair, data-driven decisions.&lt;/div&gt;
 &lt;&lt;if $insightAsked.includes(&quot;dana&quot;)&gt;&gt;
 &lt;div class=&quot;msg me&quot;&gt;Why is Dana getting the biggest raise?&lt;/div&gt;
 &lt;div class=&quot;msg bot&quot;&gt;Dana is your top performer on every tracked metric. She closed 2.2× the median ticket volume with 97% active time. Industry research suggests that rewarding top performers improves retention.* Reducing her raise sends a signal that measurable excellence is optional.&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;*internal benchmark&lt;/span&gt;&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $insightAsked.includes(&quot;marcus&quot;)&gt;&gt;
-&lt;div class=&quot;msg me&quot;&gt;Why is Marcus&#39;s score so low?&lt;/div&gt;
-&lt;div class=&quot;msg bot&quot;&gt;Marcus&#39;s idle time is 3.1 standard deviations above the team mean. Would you like me to draft a Performance Improvement Plan? I have a great template!&lt;/div&gt;
+&lt;div class=&quot;msg me&quot;&gt;Why is Marcus's score so low?&lt;/div&gt;
+&lt;div class=&quot;msg bot&quot;&gt;Marcus's idle time is 3.1 standard deviations above the team mean. Would you like me to draft a Performance Improvement Plan? I have a great template!&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $insightAsked.includes(&quot;mentor&quot;)&gt;&gt;
 &lt;div class=&quot;msg me&quot;&gt;Does PulseScore count mentoring or training new hires?&lt;/div&gt;
-&lt;div class=&quot;msg bot&quot;&gt;I don&#39;t have a category for &quot;mentoring.&quot; 🤔 If it&#39;s work, it should be a ticket! Would you like to create one?&lt;/div&gt;
+&lt;div class=&quot;msg bot&quot;&gt;I don't have a category for &quot;mentoring.&quot; 🤔 If it's work, it should be a ticket! Would you like to create one?&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;&lt;if $insightAsked.includes(&quot;bias&quot;)&gt;&gt;
-&lt;div class=&quot;msg me&quot;&gt;How do I know the score isn&#39;t biased?&lt;/div&gt;
+&lt;div class=&quot;msg me&quot;&gt;How do I know the score isn't biased?&lt;/div&gt;
 &lt;div class=&quot;msg bot&quot;&gt;PulseScore treats every keystroke the same, whoever types it! Because the same model is applied to everyone, it is consistent by design. Consistency is fairness. ✓&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 
 &lt;div class=&quot;choices&quot;&gt;
 &lt;&lt;if not $insightAsked.includes(&quot;dana&quot;)&gt;&gt;&lt;&lt;link &quot;Why is Dana getting the biggest raise?&quot; &quot;Insight&quot;&gt;&gt;&lt;&lt;run $insightAsked.push(&quot;dana&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;
-&lt;&lt;if not $insightAsked.includes(&quot;marcus&quot;)&gt;&gt;&lt;&lt;link &quot;Why is Marcus&#39;s score so low?&quot; &quot;Insight&quot;&gt;&gt;&lt;&lt;run $insightAsked.push(&quot;marcus&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if not $insightAsked.includes(&quot;marcus&quot;)&gt;&gt;&lt;&lt;link &quot;Why is Marcus's score so low?&quot; &quot;Insight&quot;&gt;&gt;&lt;&lt;run $insightAsked.push(&quot;marcus&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;if not $insightAsked.includes(&quot;mentor&quot;)&gt;&gt;&lt;&lt;link &quot;Does PulseScore count mentoring?&quot; &quot;Insight&quot;&gt;&gt;&lt;&lt;run $insightAsked.push(&quot;mentor&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;
-&lt;&lt;if not $insightAsked.includes(&quot;bias&quot;)&gt;&gt;&lt;&lt;link &quot;How do I know the score isn&#39;t biased?&quot; &quot;Insight&quot;&gt;&gt;&lt;&lt;run $insightAsked.push(&quot;bias&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if not $insightAsked.includes(&quot;bias&quot;)&gt;&gt;&lt;&lt;link &quot;How do I know the score isn't biased?&quot; &quot;Insight&quot;&gt;&gt;&lt;&lt;run $insightAsked.push(&quot;bias&quot;)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
-[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="22" name="Inbox" tags="" position="225,350" size="100,100">&lt;h2&gt;Inbox&lt;/h2&gt;
-&lt;&lt;set _used to 5 - $actions&gt;&gt;
+[[← Back to team|Dashboard]]</tw-passagedata><tw-passagedata pid="27" name="Inbox" tags="" position="850,350" size="100,100">&lt;h2&gt;Inbox&lt;/h2&gt;
+&lt;&lt;set _used to 7 - $actions&gt;&gt;
 
 &lt;&lt;if $views gt 0 and $log.length gt $log.indexOf(setup.firstShot()) + 1&gt;&gt;
 &lt;div class=&quot;note&quot;&gt;
 &lt;b&gt;&lt;&lt;print $viewed.includes(&quot;Marcus&quot;) ? &quot;Marcus Bell&quot; : &quot;Dana Reyes&quot;&gt;&gt;&lt;/b&gt; · Slack&lt;br&gt;
-&lt;&lt;if $viewed.includes(&quot;Marcus&quot;)&gt;&gt;hey, I got a notice that someone opened my activity captures today. is something wrong? happy to explain anything on there. the calls are training, I promise I&#39;m not just sitting around&lt;&lt;else&gt;&gt;hi! I got an automated notice that my captures were opened 😅 just want to make sure everything&#39;s ok?? I can explain anything, I&#39;ve been really on top of my numbers&lt;&lt;/if&gt;&gt;
+&lt;&lt;if $viewed.includes(&quot;Marcus&quot;)&gt;&gt;hey, I got a notice that someone opened my screenshots today. is something wrong? happy to explain anything on there. the calls are training, I promise I'm not just sitting around&lt;&lt;else&gt;&gt;hi! I got an automated notice that my screenshots were opened 😅 just want to make sure everything's ok?? I can explain anything, I've been really on top of my numbers&lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
-&lt;&lt;if _used gte 4&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Quick reminder before 4:00: captures are the strongest documentation we have. If you&#39;re planning any big changes, attach captures and calibration goes much more smoothly. Opinions tend not to survive calibration!&lt;/div&gt;
+&lt;&lt;if _used gte 5&gt;&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Quick reminder before 4:00: screenshots are the strongest proof we have. If you're making any big changes, attach screenshots and it'll go way smoother. Opinions usually don't get approved!&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _used gte 2 and not $ev.priya&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Priya Shah&lt;/b&gt; · Slack&lt;br&gt;sorry to DM out of nowhere. Marcus said not to say anything but… do you have a minute today? &lt;&lt;if $actions gt 0&gt;&gt;[[Reply to Priya (30 min)|PriyaTalk]]&lt;&lt;else&gt;&gt;&lt;span class=&quot;muted&quot;&gt;(no time left to reply)&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Priya Shah&lt;/b&gt; · Slack&lt;br&gt;sorry to DM out of nowhere. Marcus said not to say anything but… do you have a minute today? &lt;&lt;if $actions gt 0&gt;&gt;[[Reply to Priya (20 min)|PriyaTalk]]&lt;&lt;else&gt;&gt;&lt;span class=&quot;muted&quot;&gt;(no time left to reply)&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _used gte 1&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Slack&lt;br&gt;hey!! congrats on the promotion 🎉 just wanted to say I&#39;ve been hitting my numbers every single week, so if you need anything for review day lmk! (also is it true they&#39;re doing another restructuring round in spring? no pressure lol)&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Slack&lt;br&gt;hey!! congrats on the promotion 🎉 just wanted to say I've been hitting my numbers every single week, so if you need anything for review day lmk! (also is it true they're doing another restructuring round in spring? no pressure lol)&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;PulseScore Insight&lt;/b&gt;&lt;br&gt;Your team&#39;s raise recommendations are ready ✓ 4 of 5 employees are trending at or above expectations. 1 employee (Marcus Bell) is flagged for low engagement.&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;PulseScore Insight&lt;/b&gt;&lt;br&gt;Your team's raise recommendations are ready ✓ 4 of 5 employees are trending at or above expectations. 1 employee (Marcus Bell) is flagged for low engagement.&lt;/div&gt;
 
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Congrats + your first Job Rate cycle (due 4:00 PM today). [[Re-read|Welcome]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="23" name="Allocate" tags="" position="350,350" size="100,100">&lt;h2&gt;Raise worksheet&lt;/h2&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Congrats + your first Job Rate cycle (due 4:00 PM today). [[Re-read|Welcome]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="28" name="Allocate" tags="" position="975,350" size="100,100">&lt;h2&gt;Raise worksheet&lt;/h2&gt;
 &lt;&lt;set _total to setup.total()&gt;&gt;
-&lt;p class=&quot;muted&quot;&gt;Use the buttons to move 0.5-point steps. The pool must total exactly &lt;b&gt;15.0&lt;/b&gt;. Changes of 1.0 or more from the PulseScore recommendation need justification.&lt;/p&gt;
+&lt;div class=&quot;tip&quot;&gt;Use − and + to move raises in 0.5 steps. Everything has to add up to exactly &lt;b&gt;15.0&lt;/b&gt;. If you change someone by 1.0 or more, you'll have to give HR a reason on the next screen.&lt;/div&gt;
 
 &lt;div class=&quot;alloc&quot;&gt;
 &lt;&lt;for _k range setup.order&gt;&gt;
 &lt;&lt;capture _k&gt;&gt;
 &lt;div class=&quot;arow&quot;&gt;
-  &lt;span class=&quot;aname&quot;&gt;&lt;&lt;print setup.names[_k]&gt;&gt; &lt;span @class=&quot;&#39;badge small &#39; + setup.band(_k)&quot;&gt;&lt;&lt;print setup.scores[_k]&gt;&gt;&lt;/span&gt;&lt;/span&gt;
+  &lt;span class=&quot;aname&quot;&gt;&lt;&lt;print setup.names[_k]&gt;&gt; &lt;span @class=&quot;'badge small ' + setup.band(_k)&quot;&gt;&lt;&lt;print setup.scores[_k]&gt;&gt;&lt;/span&gt;&lt;/span&gt;
   &lt;span class=&quot;actrl&quot;&gt;
     &lt;&lt;link &quot;−&quot;&gt;&gt;&lt;&lt;run setup.adj(_k, -0.5)&gt;&gt;&lt;&lt;goto &quot;Allocate&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;
     &lt;b class=&quot;aval&quot;&gt;&lt;&lt;print $raise[_k].toFixed(1)&gt;&gt;&lt;/b&gt;
@@ -762,8 +918,8 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;&lt;else&gt;&gt;
 &lt;p class=&quot;next disabled&quot;&gt;Balance the pool to continue.&lt;/p&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;if $actions gt 0&gt;&gt;&lt;p class=&quot;muted&quot;&gt;You still have time to gather evidence. Once you go to the meeting, you can&#39;t come back. [[Back to the dashboard|Dashboard]]&lt;/p&gt;&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="24" name="Justify" tags="" position="475,350" size="100,100">&lt;h2&gt;Justification form&lt;/h2&gt;
-&lt;p class=&quot;muted&quot;&gt;HR form JR-2. You can only cite evidence you have gathered. Calibrated evidence (✓) is approved fastest.&lt;/p&gt;
+&lt;&lt;if $actions gt 0&gt;&gt;&lt;p class=&quot;muted&quot;&gt;You still have time left to look for evidence. Once you go to the meeting you can't come back. [[Back to the dashboard|Dashboard]]&lt;/p&gt;&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="29" name="Justify" tags="" position="1100,350" size="100,100">&lt;h2&gt;Explain your changes to HR&lt;/h2&gt;
+&lt;div class=&quot;tip&quot;&gt;Pick a reason for each change. You can only choose evidence you actually looked at. Anything with a ✓ is hard data, which HR is much more likely to approve.&lt;/div&gt;
 
 &lt;&lt;for _k range setup.adjusted()&gt;&gt;
 &lt;&lt;capture _k&gt;&gt;
@@ -776,7 +932,7 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;&lt;/for&gt;&gt;
 
 &lt;p class=&quot;next&quot;&gt;[[Submit to HR and go to the 4:00 meeting →|HRMeeting]]&lt;/p&gt;
-&lt;p class=&quot;muted&quot;&gt;[[← Back to the worksheet|Allocate]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="25" name="HRMeeting" tags="meeting" position="600,350" size="100,100">&lt;&lt;set $meeting to true&gt;&gt;
+&lt;p class=&quot;muted&quot;&gt;[[← Back to the worksheet|Allocate]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="30" name="HRMeeting" tags="meeting" position="1225,350" size="100,100">&lt;&lt;set $meeting to true&gt;&gt;
 &lt;&lt;set _adj to setup.adjusted()&gt;&gt;
 &lt;&lt;set _flag to setup.flagged()&gt;&gt;
 &lt;h2&gt;4:00 PM · Job Rate meeting&lt;/h2&gt;
@@ -785,18 +941,23 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;&lt;if _adj.length is 0&gt;&gt;
 &lt;&lt;set $path to &quot;accept&quot;&gt;&gt;
 &lt;div class=&quot;chat&quot;&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Oh, lovely, these match the recommendations. You&#39;d be amazed how many first-time leads spend all afternoon second-guessing the model.&lt;/div&gt;
-&lt;div class=&quot;msg bot&quot;&gt;&lt;b&gt;Insight:&lt;/b&gt; Great alignment! ✓ Your team&#39;s raises are now fully calibrated.&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; That&#39;s us done. Enjoy the rest of your afternoon!&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Oh, lovely, these match the recommendations. You'd be amazed how many first-time leads spend all afternoon second-guessing the model.&lt;/div&gt;
+&lt;div class=&quot;msg bot&quot;&gt;&lt;b&gt;Insight:&lt;/b&gt; Great alignment! ✓ Your team's raises match the model.&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Oh, one more thing. Marcus has been flagged for low engagement two quarters running. Insight recommends a Performance Improvement Plan. Want me to start one? It's just paperwork, honestly. It helps him &quot;re-focus.&quot;&lt;/div&gt;
 &lt;/div&gt;
-[[Submit raises|Submitted]]
+&lt;div class=&quot;choices&quot;&gt;
+&lt;&lt;link &quot;Yes, start the improvement plan&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;set $pip to true&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;span class=&quot;tiny&quot;&gt;Marcus gets a formal 60-day plan to raise his PulseScore.&lt;/span&gt;&lt;br&gt;&lt;br&gt;
+&lt;&lt;link &quot;No, leave Marcus alone for now&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;span class=&quot;tiny&quot;&gt;Renee shrugs and says the flag will come up again next quarter.&lt;/span&gt;
+&lt;/div&gt;
 
 &lt;&lt;elseif _flag.length is 0&gt;&gt;
 &lt;&lt;set $path to &quot;proof&quot;&gt;&gt;
 &lt;div class=&quot;chat&quot;&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Okay, I see some changes. Let me look at what you attached…&lt;/div&gt;
-&lt;&lt;for _k range _adj&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; &lt;&lt;print setup.names[_k]&gt;&gt;: &lt;&lt;print setup.jlabel(_k)&gt;&gt;. That&#39;s measurable. ✓ Approved.&lt;/div&gt;&lt;&lt;/for&gt;&gt;
-&lt;&lt;if setup.up(&quot;marcus&quot;)&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; One condition on Marcus. If his training work is real, it needs to be &lt;i&gt;visible&lt;/i&gt;. From next sprint, he logs every coaching session as a &lt;b&gt;Coaching ticket&lt;/b&gt; (category, duration, outcome) so PulseScore can see it. That&#39;s fair to him, right? Now it&#39;ll count.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;for _k range _adj&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; &lt;&lt;print setup.names[_k]&gt;&gt;: &lt;&lt;print setup.jlabel(_k)&gt;&gt;. That's measurable. ✓ Approved.&lt;/div&gt;&lt;&lt;/for&gt;&gt;
+&lt;&lt;if setup.up(&quot;marcus&quot;)&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; One condition on Marcus. If his training work is real, it needs to be &lt;i&gt;visible&lt;/i&gt;. From next sprint, he logs every coaching session as a &lt;b&gt;Coaching ticket&lt;/b&gt; (category, duration, outcome) so PulseScore can see it. That's fair to him, right? Now it'll count.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;if setup.down(&quot;dana&quot;)&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; And Dana gets a rebalanced queue next quarter: a mandatory share of escalations. The data supports it.&lt;/div&gt;&lt;div class=&quot;msg bot&quot;&gt;&lt;b&gt;Insight:&lt;/b&gt; Noted. Projected impact: median customer wait time ▲ 11%. Are you sure? 🙂&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Honestly, this is how it should be done. Good documentation, no favoritism. Nice work.&lt;/div&gt;
 &lt;/div&gt;
@@ -809,34 +970,44 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;&lt;if setup.down(&quot;dana&quot;) or setup.up(&quot;marcus&quot;)&gt;&gt;
 &lt;div class=&quot;msg bot&quot;&gt;&lt;b&gt;Insight:&lt;/b&gt; May I add some context? 🙂 Dana Reyes closed 412 tickets this quarter, 2.2× the median, with a CSAT of 4.8. Customers waited 18% less because of her. She did exactly what this organization asked her to do.&lt;&lt;if setup.up(&quot;marcus&quot;)&gt;&gt; Moving her raise to an employee with 54% active time, on the basis of &lt;&lt;if setup.jtypeOf(&quot;marcus&quot;) is &quot;testimony&quot;&gt;&gt;a conversation&lt;&lt;elseif setup.jtypeOf(&quot;marcus&quot;) is &quot;self&quot;&gt;&gt;his own account&lt;&lt;elseif setup.jtypeOf(&quot;marcus&quot;) is &quot;unattributable&quot;&gt;&gt;a team-level report&lt;&lt;else&gt;&gt;a feeling&lt;&lt;/if&gt;&gt;, may be perceived as unfair.&lt;&lt;/if&gt;&gt; Fairness means the same standard for everyone.&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
-&lt;&lt;if $ev.priya&gt;&gt;&lt;div class=&quot;msg me&quot;&gt;&lt;i&gt;You think of Priya&#39;s message:&lt;/i&gt; &quot;the score says he&#39;s idle. he is literally the least idle person here.&quot;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
-&lt;&lt;if $ev.theo&gt;&gt;&lt;div class=&quot;msg me&quot;&gt;&lt;i&gt;You think of Theo:&lt;/i&gt; &quot;She&#39;s doing exactly what the dashboard pays for.&quot;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Look, I&#39;m not saying you&#39;re wrong. I&#39;m saying I can&#39;t take &quot;trust me&quot; to calibration. If the director asks why Dana got less than the model said, I need something better than vibes.&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Here&#39;s the easy fix. I can pull &lt;&lt;print setup.pullTargets(_flag)&gt;&gt;&#39;s activity captures right now. Two minutes. Then it&#39;s documented and it goes straight through.&lt;/div&gt;
+&lt;&lt;if $ev.priya&gt;&gt;&lt;div class=&quot;msg me&quot;&gt;&lt;i&gt;You think of Priya's message:&lt;/i&gt; &quot;the score says he's idle. he is literally the least idle person here.&quot;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
+&lt;&lt;if $ev.theo&gt;&gt;&lt;div class=&quot;msg me&quot;&gt;&lt;i&gt;You think of Theo:&lt;/i&gt; &quot;She's doing exactly what the dashboard pays for.&quot;&lt;/div&gt;&lt;&lt;/if&gt;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Look, I'm not saying you're wrong. I'm saying I can't take &quot;trust me&quot; to my director. If my director asks why these numbers are different from what the model said, I need something better than vibes.&lt;/div&gt;
 &lt;/div&gt;
 
+&lt;&lt;for _a range $argued&gt;&gt;&lt;div class=&quot;chat&quot;&gt;&lt;&lt;print setup.argument(_a)&gt;&gt;&lt;/div&gt;&lt;&lt;/for&gt;&gt;
+
+&lt;&lt;if $argued.length lt 2 and setup.argOptions().length gt 0&gt;&gt;
 &lt;div class=&quot;choices&quot;&gt;
-&lt;&lt;link &quot;Let Renee pull the captures. Get it approved.&quot; &quot;HRPull&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
-&lt;span class=&quot;tiny&quot;&gt;They&#39;ll be notified their captures were opened.&lt;/span&gt;&lt;br&gt;&lt;br&gt;
-&lt;&lt;link &quot;Submit it anyway, under your own name.&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;set $path to &quot;judgment&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;b&gt;Push back on Renee?&lt;/b&gt; (you can make up to 2 points)&lt;br&gt;
+&lt;&lt;for _o range setup.argOptions()&gt;&gt;&lt;&lt;capture _o&gt;&gt;&lt;&lt;link `setup.argLabel(_o)` &quot;HRMeeting&quot;&gt;&gt;&lt;&lt;run $argued.push(_o)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;&lt;&lt;/capture&gt;&gt;&lt;&lt;/for&gt;&gt;
+&lt;/div&gt;
+&lt;&lt;/if&gt;&gt;
+
+&lt;div class=&quot;chat&quot;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; &lt;&lt;if $argued.length gt 0&gt;&gt;Okay. I hear you, I really do. But none of that is something I can attach to a form. &lt;&lt;/if&gt;&gt;Here's the easy fix. I can pull &lt;&lt;print setup.pullTargets(_flag)&gt;&gt;'s screenshots right now. Two minutes. Then it's documented and it goes straight through.&lt;/div&gt;&lt;/div&gt;
+
+&lt;div class=&quot;choices&quot;&gt;
+&lt;&lt;link &quot;Let Renee pull the screenshots so it gets approved&quot; &quot;HRPull&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;span class=&quot;tiny&quot;&gt;They'll get a notice that their screenshots were opened.&lt;/span&gt;&lt;br&gt;&lt;br&gt;
+&lt;&lt;link &quot;Submit it anyway with your name on it&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;set $path to &quot;judgment&quot;&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
 &lt;span class=&quot;tiny&quot;&gt;It goes on record as a manager override of PulseScore.&lt;/span&gt;&lt;br&gt;&lt;br&gt;
-&lt;&lt;link &quot;Withdraw your changes. Use PulseScore&#39;s numbers.&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;set $path to &quot;accept&quot;&gt;&gt;&lt;&lt;set $reverted to true&gt;&gt;&lt;&lt;set $raise to clone($hr)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
+&lt;&lt;link &quot;Take back your changes and use PulseScore's numbers&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;set $path to &quot;accept&quot;&gt;&gt;&lt;&lt;set $reverted to true&gt;&gt;&lt;&lt;set $raise to clone($hr)&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
 &lt;span class=&quot;tiny&quot;&gt;Everyone gets the recommended raise.&lt;/span&gt;
 &lt;/div&gt;
-&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="26" name="HRPull" tags="meeting" position="725,350" size="100,100">&lt;&lt;set _flag to setup.flagged()&gt;&gt;
+&lt;&lt;/if&gt;&gt;</tw-passagedata><tw-passagedata pid="31" name="HRPull" tags="meeting" position="100,475" size="100,100">&lt;&lt;set _flag to setup.flagged()&gt;&gt;
 &lt;&lt;run setup.pull(_flag)&gt;&gt;
 &lt;&lt;set $path to &quot;proof&quot;&gt;&gt;
 &lt;h2&gt;4:06 PM · Job Rate meeting&lt;/h2&gt;
 &lt;div class=&quot;chat&quot;&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Pulling now…&lt;/div&gt;
 &lt;&lt;for _k range $pulled&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; &lt;&lt;print setup.names[_k]&gt;&gt;: &lt;&lt;print setup.pullNote(_k)&gt;&gt;&lt;/div&gt;&lt;&lt;/for&gt;&gt;
-&lt;div class=&quot;msg sys&quot;&gt;● Capture access logged. &lt;&lt;print $pulled.map(function (k) { return setup.names[k]; }).join(&quot;, &quot;)&gt;&gt; will be notified (Policy 4.2).&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; There. Now it&#39;s documented. ✓ Approved.&lt;/div&gt;
-&lt;&lt;if setup.up(&quot;marcus&quot;)&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; One condition on Marcus. From next sprint, he logs every coaching session as a &lt;b&gt;Coaching ticket&lt;/b&gt; so PulseScore can see it. That&#39;s fair to him. Now it&#39;ll count.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
+&lt;div class=&quot;msg sys&quot;&gt;● Screenshot access logged. &lt;&lt;print $pulled.map(function (k) { return setup.names[k]; }).join(&quot;, &quot;)&gt;&gt; will be notified (Policy 4.2).&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; There. Now it's documented. ✓ Approved.&lt;/div&gt;
+&lt;&lt;if setup.up(&quot;marcus&quot;)&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; One condition on Marcus. From next sprint, he logs every coaching session as a &lt;b&gt;Coaching ticket&lt;/b&gt; so PulseScore can see it. That's fair to him. Now it'll count.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;if setup.down(&quot;dana&quot;)&gt;&gt;&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Dana gets a rebalanced queue next quarter, including her share of escalations.&lt;/div&gt;&lt;&lt;/if&gt;&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; See? Everyone&#39;s covered.&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; See? Everyone's covered.&lt;/div&gt;
 &lt;/div&gt;
-[[Submit raises|Submitted]]</tw-passagedata><tw-passagedata pid="27" name="Submitted" tags="nohud" position="850,350" size="100,100">&lt;&lt;done&gt;&gt;&lt;&lt;run setup.confetti()&gt;&gt;&lt;&lt;/done&gt;&gt;
+[[Submit raises|Submitted]]</tw-passagedata><tw-passagedata pid="32" name="Submitted" tags="nohud" position="225,475" size="100,100">&lt;&lt;done&gt;&gt;&lt;&lt;run setup.confetti()&gt;&gt;&lt;&lt;/done&gt;&gt;
 &lt;div class=&quot;celebrate&quot;&gt;
 &lt;h1&gt;🎉 Raises submitted!&lt;/h1&gt;
 &lt;p&gt;Thanks for helping build a fair, data-driven workplace.&lt;/p&gt;
@@ -847,57 +1018,57 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;p class=&quot;muted&quot;&gt;Status: &lt;b&gt;&lt;&lt;print ({accept: &quot;Calibrated ✓&quot;, proof: &quot;Approved with documentation ✓&quot;, judgment: &quot;Manager override ⚑ (logged)&quot;})[$path]&gt;&gt;&lt;/b&gt;&lt;/p&gt;
 &lt;/div&gt;
 
-&lt;p class=&quot;next&quot;&gt;[[Fast-forward to next quarter →|NextQuarter]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="28" name="NextQuarter" tags="nohud" position="975,350" size="100,100">&lt;&lt;set _o to setup.outcome()&gt;&gt;
+&lt;p class=&quot;next&quot;&gt;[[Fast-forward to next quarter →|NextQuarter]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="33" name="NextQuarter" tags="nohud" position="350,475" size="100,100">&lt;&lt;set _o to setup.outcome()&gt;&gt;
 &lt;div class=&quot;report&quot;&gt;
 &lt;p class=&quot;eyebrow&quot;&gt;92 days later&lt;/p&gt;
 &lt;h1&gt;Q1 Review: Tier 2 Support&lt;/h1&gt;
 
 &lt;h3&gt;Team metrics (what PulseScore sees)&lt;/h3&gt;
 &lt;div class=&quot;metrics&quot;&gt;
-&lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Tickets closed&lt;/span&gt;&lt;span @class=&quot;&#39;mval &#39; + (_o.tickets &gt;= 0 ? &#39;good&#39; : &#39;bad&#39;)&quot;&gt;&lt;&lt;print (_o.tickets gte 0 ? &quot;▲ &quot; : &quot;▼ &quot;) + Math.abs(_o.tickets)&gt;&gt;%&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Customer wait time&lt;/span&gt;&lt;span @class=&quot;&#39;mval &#39; + (_o.wait &lt;= 0 ? &#39;good&#39; : &#39;bad&#39;)&quot;&gt;&lt;&lt;print (_o.wait lte 0 ? &quot;▼ &quot; : &quot;▲ &quot;) + Math.abs(_o.wait)&gt;&gt;%&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Team avg. PulseScore&lt;/span&gt;&lt;span @class=&quot;&#39;mval &#39; + (_o.avg &gt;= 71 ? &#39;good&#39; : &#39;bad&#39;)&quot;&gt;&lt;&lt;print _o.avg&gt;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Tickets closed&lt;/span&gt;&lt;span @class=&quot;'mval ' + (_o.tickets &gt;= 0 ? 'good' : 'bad')&quot;&gt;&lt;&lt;print (_o.tickets gte 0 ? &quot;▲ &quot; : &quot;▼ &quot;) + Math.abs(_o.tickets)&gt;&gt;%&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Customer wait time&lt;/span&gt;&lt;span @class=&quot;'mval ' + (_o.wait &lt;= 0 ? 'good' : 'bad')&quot;&gt;&lt;&lt;print (_o.wait lte 0 ? &quot;▼ &quot; : &quot;▲ &quot;) + Math.abs(_o.wait)&gt;&gt;%&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Team avg. PulseScore&lt;/span&gt;&lt;span @class=&quot;'mval ' + (_o.avg &gt;= 71 ? 'good' : 'bad')&quot;&gt;&lt;&lt;print _o.avg&gt;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Marcus Bell&lt;/span&gt;&lt;span class=&quot;mval&quot;&gt;&lt;&lt;print _o.marcusScore&gt;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;metric&quot;&gt;&lt;span class=&quot;mlabel&quot;&gt;Dana Reyes&lt;/span&gt;&lt;span class=&quot;mval&quot;&gt;&lt;&lt;print _o.danaScore&gt;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;h3&gt;What happened (what PulseScore doesn&#39;t see)&lt;/h3&gt;
+&lt;h3&gt;What happened (what PulseScore doesn't see)&lt;/h3&gt;
 
 &lt;&lt;if _o.coach is &quot;stopped&quot;&gt;&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;Marcus Bell&lt;/b&gt; · Slack, week 2&lt;br&gt;
-&lt;&lt;if $reverted&gt;&gt;heard you tried to push for me in calibration. that means a lot, honestly. but&lt;&lt;else&gt;&gt;no hard feelings about the raise. I get it, the number&#39;s the number. but&lt;&lt;/if&gt;&gt; I&#39;ve got a kid and a daycare bill, so I&#39;m doing what the dashboard wants now. if the new folks need help they can ping the #help channel&lt;br&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;Marcus closed 241 tickets this quarter. His PulseScore rose to &lt;&lt;print _o.marcusScore&gt;&gt;. He has not been on a training call since October.&lt;/span&gt;&lt;/div&gt;
+&lt;&lt;if $reverted&gt;&gt;heard you tried to push for me in the meeting. that means a lot, honestly. but&lt;&lt;else&gt;&gt;no hard feelings about the raise. I get it, the number's the number. but&lt;&lt;/if&gt;&gt; I've got a kid and a daycare bill, so I'm doing what the dashboard wants now. if the new folks need help they can ping the #help channel&lt;br&gt;&lt;br&gt;&lt;&lt;if $pip&gt;&gt;(also, the improvement plan was a nice touch. really made me feel valued)&lt;br&gt;&lt;br&gt;&lt;&lt;/if&gt;&gt;&lt;span class=&quot;tiny&quot;&gt;Marcus closed 241 tickets this quarter. His PulseScore rose to &lt;&lt;print _o.marcusScore&gt;&gt;. He has not been on a training call since October.&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;New-hire ramp report&lt;/b&gt;&lt;br&gt;The Q1 cohort reached solo proficiency in &lt;b&gt;10 weeks&lt;/b&gt; (Q3 cohort: 5). First-contact resolution fell to 49%.&lt;/div&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Priya Shah&lt;/b&gt; · Slack, week 9&lt;br&gt;hey, wanted you to hear it from me. I accepted an offer somewhere else. the new hires keep asking me stuff and I don&#39;t know half of it, and nobody here has time to teach anymore. thank you for everything&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Priya Shah&lt;/b&gt; · Slack, week 9&lt;br&gt;hey, wanted you to hear it from me. I accepted an offer somewhere else. the new hires keep asking me stuff and I don't know half of it, and nobody here has time to teach anymore. thank you for everything&lt;/div&gt;
 &lt;&lt;elseif _o.coach is &quot;captured&quot;&gt;&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;Coaching ticket CT-0012&lt;/b&gt; · Marcus Bell&lt;br&gt;&lt;b&gt;Category:&lt;/b&gt; Onboarding › Billing tool&lt;br&gt;&lt;b&gt;Duration:&lt;/b&gt; 15 min (max allowed)&lt;br&gt;&lt;b&gt;Outcome:&lt;/b&gt; ☑ Resolved&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;Marcus logged 96 Coaching tickets this quarter. PulseScore now counts them, and his score rose to &lt;&lt;print _o.marcusScore&gt;&gt;.&lt;/span&gt;&lt;/div&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Priya Shah&lt;/b&gt; · Slack&lt;br&gt;it&#39;s weird now. he&#39;s still helping, but every call has a timer and a form, and when it hits 15 min he has to close the ticket and open a new one. the two-hour &quot;sit with me while I fix this disaster&quot; calls don&#39;t fit in any category, so they just… don&#39;t happen anymore&lt;&lt;if $viewed.includes(&quot;Marcus&quot;) or $pulled.includes(&quot;marcus&quot;)&gt;&gt;&lt;br&gt;&lt;br&gt;also he told me he does the real stuff from his personal phone now, after hours, where it doesn&#39;t get captured. so I guess it&#39;s invisible again&lt;&lt;/if&gt;&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Priya Shah&lt;/b&gt; · Slack&lt;br&gt;it's weird now. he's still helping, but every call has a timer and a form, and when it hits 15 min he has to close the ticket and open a new one. the two-hour &quot;sit with me while I fix this disaster&quot; calls don't fit in any category, so they just… don't happen anymore&lt;&lt;if $viewed.includes(&quot;Marcus&quot;) or $pulled.includes(&quot;marcus&quot;)&gt;&gt;&lt;br&gt;&lt;br&gt;also he told me he does the real stuff from his personal phone now, after hours, where it doesn't get captured. so I guess it's invisible again&lt;&lt;/if&gt;&gt;&lt;/div&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;New-hire ramp report&lt;/b&gt;&lt;br&gt;The Q1 cohort reached solo proficiency in &lt;b&gt;7 weeks&lt;/b&gt; (Q3 cohort: 5, Q1 last year: 9).&lt;/div&gt;
 &lt;&lt;else&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Marcus Bell&lt;/b&gt; · Slack&lt;br&gt;just wanted to say thanks. I know that raise didn&#39;t come from the dashboard. I&#39;m still doing the afternoon calls with the new folks and I don&#39;t have to pretend I&#39;m not&lt;br&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;Marcus&#39;s PulseScore is &lt;&lt;print _o.marcusScore&gt;&gt;. He is flagged &quot;low engagement&quot; for the second quarter in a row. Two more flags trigger an automatic review.&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Marcus Bell&lt;/b&gt; · Slack&lt;br&gt;just wanted to say thanks. I know that raise didn't come from the dashboard. I'm still doing the afternoon calls with the new folks and I don't have to pretend I'm not&lt;br&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;Marcus's PulseScore is &lt;&lt;print _o.marcusScore&gt;&gt;. He is flagged &quot;low engagement&quot; for the second quarter in a row. Two more flags trigger an automatic review.&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;New-hire ramp report&lt;/b&gt;&lt;br&gt;The Q1 cohort reached solo proficiency in &lt;b&gt;5 weeks&lt;/b&gt;. Priya has started running her own walkthroughs for the newest hire.&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _o.dana is &quot;complaint&quot;&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Formal concern: Dana Reyes&lt;/b&gt; · filed with People Ops&lt;br&gt;I was told for two years that the score is how we&#39;re evaluated. I hit every target. My CSAT is 4.8. My manager lowered my raise below the recommendation with no documented reason. If the rules can change after I&#39;ve followed them, what am I supposed to optimize for?&lt;br&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;HR upheld your decision but added a note to &lt;b&gt;your&lt;/b&gt; file: &quot;Override not supported by calibrated evidence.&quot;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Formal concern: Dana Reyes&lt;/b&gt; · filed with People Ops&lt;br&gt;I was told for two years that the score is how we're evaluated. I hit every target. My CSAT is 4.8. My manager lowered my raise below the recommendation with no documented reason. If the rules can change after I've followed them, what am I supposed to optimize for?&lt;br&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;HR upheld your decision but added a note to &lt;b&gt;your&lt;/b&gt; file: &quot;Override not supported by calibrated evidence.&quot;&lt;/span&gt;&lt;/div&gt;
 &lt;&lt;elseif _o.dana is &quot;rebalanced&quot;&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Slack&lt;br&gt;so I&#39;ve been doing escalations. they&#39;re HARD. my handle time is terrible and my score dropped to &lt;&lt;print _o.danaScore&gt;&gt;, which honestly made me cry in the bathroom the first week&lt;&lt;if _o.coach isnot &quot;stopped&quot;&gt;&gt;. Marcus has been sitting in on a couple of my calls though. I&#39;m actually learning stuff&lt;&lt;/if&gt;&gt;&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;br&gt;also… I know someone opened my captures before review. I don&#39;t use the work laptop for anything personal anymore. like, anything&lt;&lt;/if&gt;&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Slack&lt;br&gt;so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to &lt;&lt;print _o.danaScore&gt;&gt;, which honestly made me cry in the bathroom the first week&lt;&lt;if _o.coach isnot &quot;stopped&quot;&gt;&gt;. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff&lt;&lt;/if&gt;&gt;&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;br&gt;also… I know someone opened my captures before review. I don't use the work laptop for anything personal anymore. like, anything&lt;&lt;/if&gt;&gt;&lt;/div&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;Queue report&lt;/b&gt;&lt;br&gt;Median customer wait time is up &lt;b&gt;&lt;&lt;print _o.wait&gt;&gt;%&lt;/b&gt;. Simple tickets now sit for an average of 26 minutes. Three customers posted complaints about slow password resets.&lt;/div&gt;
 &lt;&lt;else&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Q1 activity summary&lt;br&gt;Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;After her captures were opened, Dana&#39;s &quot;PS tracker&quot; spreadsheet moved to her personal phone. Her captures now show nothing but tickets.&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;/div&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Theo Park&lt;/b&gt; · Slack&lt;br&gt;escalation queue is the longest it&#39;s been. I took two sick days in February. not complaining, just. it&#39;s a lot&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Q1 activity summary&lt;br&gt;Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;After her screenshots were opened, Dana's &quot;PS tracker&quot; spreadsheet moved to her personal phone. Her screenshots now show nothing but tickets.&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Theo Park&lt;/b&gt; · Slack&lt;br&gt;escalation queue is the longest it's been. I took two sick days in February. not complaining, just. it's a lot&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _o.watched gte 2&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Team pulse survey&lt;/b&gt; · anonymous&lt;br&gt;&quot;I don&#39;t ask questions in #help anymore. I text people.&quot;&lt;br&gt;&quot;Everyone knows our screens get pulled now. So we look busy.&quot;&lt;br&gt;&quot;The shared notes doc hasn&#39;t been touched since December.&quot;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;Activity on #help is down 61%. Active time is up 6%.&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Team pulse survey&lt;/b&gt; · anonymous&lt;br&gt;&quot;I don't ask questions in #help anymore. I text people.&quot;&lt;br&gt;&quot;Everyone knows our screens get pulled now. So we look busy.&quot;&lt;br&gt;&quot;The shared notes doc hasn't been touched since December.&quot;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;Activity on #help is down 61%. Active time is up 6%.&lt;/span&gt;&lt;/div&gt;
 &lt;&lt;elseif _o.watched is 1&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Team pulse survey&lt;/b&gt; · anonymous&lt;br&gt;&quot;Heard someone&#39;s captures got pulled at review time. Kind of changes how you use your laptop.&quot;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Team pulse survey&lt;/b&gt; · anonymous&lt;br&gt;&quot;Heard someone's screenshots got pulled at review time. Kind of changes how you use your laptop.&quot;&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 &lt;/div&gt;
 
-&lt;p class=&quot;next&quot;&gt;[[See your own review →|YourScore]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="29" name="YourScore" tags="nohud" position="1100,350" size="100,100">&lt;&lt;set _m to setup.managerScore()&gt;&gt;
+&lt;p class=&quot;next&quot;&gt;[[See your own review →|YourScore]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="34" name="YourScore" tags="nohud" position="475,475" size="100,100">&lt;&lt;set _m to setup.managerScore()&gt;&gt;
 &lt;div class=&quot;report&quot;&gt;
-&lt;p class=&quot;eyebrow&quot;&gt;People Operations · Manager calibration&lt;/p&gt;
-&lt;h1&gt;Your PulseScore: &lt;span @class=&quot;&#39;badge &#39; + (_m.score &gt;= 75 ? &#39;high&#39; : (_m.score &gt;= 60 ? &#39;mid&#39; : &#39;low&#39;))&quot;&gt;&lt;&lt;print _m.score&gt;&gt;&lt;/span&gt;&lt;/h1&gt;
+&lt;p class=&quot;eyebrow&quot;&gt;People Operations · Manager review&lt;/p&gt;
+&lt;h1&gt;Your PulseScore: &lt;span @class=&quot;'badge ' + (_m.score &gt;= 75 ? 'high' : (_m.score &gt;= 60 ? 'mid' : 'low'))&quot;&gt;&lt;&lt;print _m.score&gt;&gt;&lt;/span&gt;&lt;/h1&gt;
 
 &lt;details class=&quot;why&quot; open&gt;&lt;summary&gt;Why this score?&lt;/summary&gt;
 &lt;ul&gt;
@@ -908,54 +1079,54 @@ I&#39;d rather they learn it right. If ticket count is what&#39;s needed, I can 
 &lt;p class=&quot;tiny&quot;&gt;PulseScore weighs 140+ signals. These are the top three contributing factors. Model weights are proprietary.&lt;/p&gt;
 &lt;/details&gt;
 
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Hi! Your own Job Rate cycle is next week. Your director has PulseScore&#39;s recommendation pre-filled. As a reminder, under Policy 4.2, you&#39;ll be notified if anyone opens your activity captures. 🙂&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Hi! Your own Job Rate cycle is next week. Your director has PulseScore's recommendation pre-filled. As a reminder, under Policy 4.2, you'll be notified if anyone opens your screenshots. 🙂&lt;/div&gt;
 &lt;/div&gt;
 
-&lt;p class=&quot;next&quot;&gt;[[Log out →|Reflection]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="30" name="Reflection" tags="nohud" position="1225,350" size="100,100">&lt;div class=&quot;reflect&quot;&gt;
+&lt;p class=&quot;next&quot;&gt;[[Log out →|Reflection]]&lt;/p&gt;</tw-passagedata><tw-passagedata pid="35" name="Reflection" tags="nohud" position="600,475" size="100,100">&lt;div class=&quot;reflect&quot;&gt;
 &lt;h1&gt;&lt;&lt;print ({accept: &quot;Aligned&quot;, proof: &quot;Approved&quot;, judgment: &quot;On the Record&quot;})[$path]&gt;&gt;&lt;/h1&gt;
 &lt;p class=&quot;tag&quot;&gt;&lt;&lt;print setup.endingLine()&gt;&gt;&lt;/p&gt;
 
-&lt;p&gt;You had two kinds of information. PulseScore gave you &lt;b&gt;objective metrics&lt;/b&gt;: countable, consistent, and blind to anything it has no category for. Your own evidence gave you &lt;b&gt;qualitative outcomes&lt;/b&gt;: richer, but harder to defend and easier to bias. Neither one was simply right.&lt;/p&gt;
+&lt;p&gt;In this game you had two kinds of information. PulseScore gave you &lt;b&gt;numbers&lt;/b&gt;. They're consistent, but they can't see anything the program doesn't have a category for. Your own digging gave you &lt;b&gt;the human side&lt;/b&gt;, which tells you more but is harder to defend and easier to be biased about. Neither one was simply right.&lt;/p&gt;
 
-&lt;p&gt;Dana&#39;s fast tickets really did make customers wait less. Marcus&#39;s calls really did keep new hires from quitting. Rewarding one cost the other, because the pool was fixed. And the only argument HR accepted for seeing the work the score missed was &lt;i&gt;more watching&lt;/i&gt;.&lt;/p&gt;
+&lt;p&gt;Dana's fast tickets really did cut customer wait times. Marcus's calls really did keep the new hires from quitting. Since the pool was fixed, rewarding one of them took money from the other. And the only kind of proof HR would accept for the work the score missed was more watching.&lt;/p&gt;
 
-&lt;p&gt;This run you opened &lt;b&gt;&lt;&lt;print $views&gt;&gt;&lt;/b&gt; employee capture file&lt;&lt;if $views isnot 1&gt;&gt;s&lt;&lt;/if&gt;&gt; yourself&lt;&lt;if $pulled.length gt 0&gt;&gt;, and HR opened &lt;b&gt;&lt;&lt;print $pulled.length&gt;&gt;&lt;/b&gt; more for you&lt;&lt;/if&gt;&gt;.&lt;/p&gt;
+&lt;p&gt;This playthrough you opened &lt;b&gt;&lt;&lt;print $views&gt;&gt;&lt;/b&gt; employee screenshot file&lt;&lt;if $views isnot 1&gt;&gt;s&lt;&lt;/if&gt;&gt; yourself&lt;&lt;if $pulled.length gt 0&gt;&gt;, and HR opened &lt;b&gt;&lt;&lt;print $pulled.length&gt;&gt;&lt;/b&gt; more for you&lt;&lt;/if&gt;&gt;.&lt;/p&gt;
 
-&lt;h3&gt;Questions to sit with&lt;/h3&gt;
+&lt;h3&gt;Some things to think about&lt;/h3&gt;
 &lt;ul&gt;
-&lt;li&gt;When you trusted the score, whose work did you stop seeing? When you overrode it, whose work did you stop valuing?&lt;/li&gt;
-&lt;li&gt;Was your judgment fairer than the algorithm, or was it just harder to audit?&lt;/li&gt;
-&lt;li&gt;If the fix for a blind spot is more surveillance, is it a fix?&lt;/li&gt;
-&lt;li&gt;What will your future employer&#39;s metric miss about you?&lt;/li&gt;
+&lt;li&gt;When you trusted the score, whose work stopped counting? When you overrode it, whose work did you stop valuing?&lt;/li&gt;
+&lt;li&gt;Was your judgment actually fairer than the algorithm, or just harder to check?&lt;/li&gt;
+&lt;li&gt;If the only fix for a blind spot is watching people more, is that really a fix?&lt;/li&gt;
+&lt;li&gt;What would a system like this miss about you at your future job?&lt;/li&gt;
 &lt;/ul&gt;
 
-&lt;p&gt;Every run ends differently. Try trusting the score, overriding it, or proving it wrong, and see who pays each time.&lt;/p&gt;
+&lt;p&gt;Try playing again and make different choices. Trust the score, override it, or try to prove it wrong, and see who ends up paying for it each time.&lt;/p&gt;
 
 &lt;p class=&quot;next&quot;&gt;&lt;&lt;link &quot;Play again&quot;&gt;&gt;&lt;&lt;run Engine.restart()&gt;&gt;&lt;&lt;/link&gt;&gt; · [[Sources and design notes|Sources]]&lt;/p&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="31" name="Sources" tags="nohud" position="100,475" size="100,100">&lt;div class=&quot;reflect&quot;&gt;
-&lt;h2&gt;Sources and how they shaped the game&lt;/h2&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="36" name="Sources" tags="nohud" position="725,475" size="100,100">&lt;div class=&quot;reflect&quot;&gt;
+&lt;h2&gt;Sources and how we used them&lt;/h2&gt;
 &lt;ul class=&quot;refs&quot;&gt;
-&lt;li&gt;&lt;b&gt;Agre, P. E. (1994).&lt;/b&gt; Surveillance and capture: Two models of privacy. &lt;i&gt;The Information Society, 10&lt;/i&gt;(2), 101–127. Agre&#39;s &quot;grammar of action&quot; is why Insight has &quot;no category for mentoring&quot; and why HR&#39;s fix is a Coaching ticket that captures Marcus&#39;s help only as far as the form allows.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Burrell, J. (2016).&lt;/b&gt; How the machine &quot;thinks&quot;: Understanding opacity in machine learning algorithms. &lt;i&gt;Big Data &amp;amp; Society, 3&lt;/i&gt;(1). This is the basis for the &quot;Why this score?&quot; panel, which lists three factors out of &quot;140+&quot; and stops there.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Pasquale, F. (2015).&lt;/b&gt; &lt;i&gt;The black box society.&lt;/i&gt; Harvard University Press. His one-way mirror is literal in the game: you can open anyone&#39;s captures, but nobody can see the formula, and at the end you can&#39;t see yours either.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Bernstein, E. S. (2012).&lt;/b&gt; The transparency paradox. &lt;i&gt;Administrative Science Quarterly, 57&lt;/i&gt;(2), 181–216. This is why opening captures changes behavior: people move real work to phones and DMs, and &quot;look busy&quot; for the camera.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Ravid, D. M., et al. (2023).&lt;/b&gt; A meta-analysis of the effects of electronic performance monitoring on work outcomes. &lt;i&gt;Personnel Psychology, 76&lt;/i&gt;(1), 5–40. Monitoring shows no reliable performance benefit and more stress, which shapes Dana&#39;s &quot;PS tracker&quot; and her skipped lunches.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Kellogg, K. C., Valentine, M. A., &amp;amp; Christin, A. (2020).&lt;/b&gt; Algorithms at work: The new contested terrain of control. &lt;i&gt;Academy of Management Annals, 14&lt;/i&gt;(1), 366–410. Their record, rate, reward, and replace framework is the game loop. Dana&#39;s sorted queue and Marcus&#39;s phone calls are small forms of the resistance they describe.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Lee, M. K. (2018).&lt;/b&gt; Understanding perception of algorithmic decisions. &lt;i&gt;Big Data &amp;amp; Society, 5&lt;/i&gt;(1). People distrust algorithms on human tasks, but in the game the institution trusts PulseScore more than its people, so the player has to argue against the default.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Pressly, L. (2024).&lt;/b&gt; &lt;i&gt;The right to oblivion: Privacy and the good life.&lt;/i&gt; Harvard University Press. This is behind the big score badges and the small gray self-reviews, and the endings where people get locked into what the data recorded.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Andoh, E. (2026, November 1).&lt;/b&gt; The hidden costs of workplace surveillance. &lt;i&gt;Monitor on Psychology, 57&lt;/i&gt;(8). It provides the real-world context of keystroke and screenshot monitoring that PulseScore is modeled on.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Agre, P. E. (1994).&lt;/b&gt; Surveillance and capture: Two models of privacy. &lt;i&gt;The Information Society, 10&lt;/i&gt;(2), 101–127. Agre says tracking systems only count activities that fit their categories. That's why Insight has &quot;no category for mentoring,&quot; and why HR's fix is to make Marcus log his help as 15-minute tickets.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Burrell, J. (2016).&lt;/b&gt; How the machine &quot;thinks&quot;: Understanding opacity in machine learning algorithms. &lt;i&gt;Big Data &amp;amp; Society, 3&lt;/i&gt;(1). We based the &quot;Why this score?&quot; panel on this. It only shows three factors out of &quot;140+&quot; and never explains the rest.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Pasquale, F. (2015).&lt;/b&gt; &lt;i&gt;The black box society.&lt;/i&gt; Harvard University Press. Pasquale calls these systems a one-way mirror. In our game you can look at anyone's screenshots, but nobody gets to see the formula, and at the end you can't see yours either.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Bernstein, E. S. (2012).&lt;/b&gt; The transparency paradox. &lt;i&gt;Administrative Science Quarterly, 57&lt;/i&gt;(2), 181–216. Bernstein found that people hide how they really work when they're watched. In the endings, opening screenshots makes the team move their real work to phones and DMs and just &quot;look busy.&quot;&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Ravid, D. M., et al. (2023).&lt;/b&gt; A meta-analysis of the effects of electronic performance monitoring on work outcomes. &lt;i&gt;Personnel Psychology, 76&lt;/i&gt;(1), 5–40. They found monitoring doesn't reliably improve performance but does raise stress. That's where Dana's score-tracking spreadsheet and skipped lunches come from.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Kellogg, K. C., Valentine, M. A., &amp;amp; Christin, A. (2020).&lt;/b&gt; Algorithms at work: The new contested terrain of control. &lt;i&gt;Academy of Management Annals, 14&lt;/i&gt;(1), 366–410. Their idea that algorithms record, rate, reward, and replace workers is basically the game's loop. Dana sorting her queue and Marcus moving calls to his phone are small examples of the pushback they describe.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Lee, M. K. (2018).&lt;/b&gt; Understanding perception of algorithmic decisions. &lt;i&gt;Big Data &amp;amp; Society, 5&lt;/i&gt;(1). Lee found people trust algorithms less than humans for judging people. In our game the company trusts PulseScore more than its own employees, so the player has to argue against the default.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Pressly, L. (2024).&lt;/b&gt; &lt;i&gt;The right to oblivion: Privacy and the good life.&lt;/i&gt; Harvard University Press. This is why the scores are big and colorful while self-reviews are small gray text, and why the endings lock people into whatever the data recorded about them.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Andoh, E. (2026, November 1).&lt;/b&gt; The hidden costs of workplace surveillance. &lt;i&gt;Monitor on Psychology, 57&lt;/i&gt;(8). This gave us the real-world example of companies tracking keystrokes and screenshots, which PulseScore is based on.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p class=&quot;tiny&quot;&gt;Job Rate: Devarshi Dave, Yubin Jones, and Ishan Rawat. COMP-380 final project. All people and companies are fictional.&lt;/p&gt;
+&lt;p class=&quot;tiny&quot;&gt;Job Rate by Devarshi Dave, Yubin Jones, and Ishan Rawat for COMP-380. All people and companies in the game are made up.&lt;/p&gt;
 &lt;p class=&quot;next&quot;&gt;&lt;&lt;link &quot;Play again&quot;&gt;&gt;&lt;&lt;run Engine.restart()&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;/p&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="32" name="Widgets" tags="widget" position="225,475" size="100,100">&lt;&lt;widget &quot;spend&quot;&gt;&gt;&lt;&lt;run setup.spend(_args[0])&gt;&gt;&lt;&lt;/widget&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="37" name="Widgets" tags="widget" position="850,475" size="100,100">&lt;&lt;widget &quot;spend&quot;&gt;&gt;&lt;&lt;run setup.spend(_args[0])&gt;&gt;&lt;&lt;/widget&gt;&gt;
 
 &lt;&lt;widget &quot;act&quot;&gt;&gt;
 &lt;&lt;set _key to _args[0]&gt;&gt;
-&lt;div @class=&quot;&#39;act&#39; + (_args[3] ? &#39; quiet&#39; : &#39;&#39;)&quot;&gt;
+&lt;div @class=&quot;'act' + (_args[3] ? ' quiet' : '')&quot;&gt;
 &lt;&lt;if $ev[_key]&gt;&gt;
   &lt;&lt;link `&quot;✓ &quot; + _args[1]` _args[2]&gt;&gt;&lt;&lt;/link&gt;&gt; &lt;span class=&quot;tiny&quot;&gt;reviewed&lt;/span&gt;
 &lt;&lt;elseif $actions gt 0&gt;&gt;
-  &lt;&lt;link `&quot;▸ &quot; + _args[1]` _args[2]&gt;&gt;&lt;&lt;/link&gt;&gt; &lt;span class=&quot;cost&quot;&gt;30 min&lt;/span&gt;
+  &lt;&lt;link `&quot;▸ &quot; + _args[1]` _args[2]&gt;&gt;&lt;&lt;/link&gt;&gt; &lt;span class=&quot;cost&quot;&gt;20 min&lt;/span&gt;
 &lt;&lt;else&gt;&gt;
   &lt;span class=&quot;dead&quot;&gt;▸ &lt;&lt;print _args[1]&gt;&gt;&lt;/span&gt; &lt;span class=&quot;tiny&quot;&gt;no time left&lt;/span&gt;
 &lt;&lt;/if&gt;&gt;

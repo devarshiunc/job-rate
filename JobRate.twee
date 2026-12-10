@@ -13,7 +13,11 @@ Job Rate
 
 
 :: StoryInit
-<<set $actions to 5>>
+<<set $actions to 7>>
+<<set $danaQ to "">>
+<<set $marcusQ to "">>
+<<set $argued to []>>
+<<set $pip to false>>
 <<set $meeting to false>>
 <<set $log to []>>
 <<set $views to 0>>
@@ -21,7 +25,7 @@ Job Rate
 <<set $ev to {
   marcusSelf: false, marcusTickets: false, marcusShots: false, priya: false,
   danaSelf: false, danaTickets: false, danaShots: false, theo: false,
-  teamReport: false
+  teamReport: false, danaCall: false, marcusCall: false, aishaData: false, lena: false
 }>>
 <<set $hr to { dana: 4.5, lena: 3.5, theo: 3.0, aisha: 2.5, marcus: 1.5 }>>
 <<set $raise to clone($hr)>>
@@ -42,9 +46,9 @@ Job Rate
 <div class="hud">
   <span class="hud-brand">◉ PulseScore <span class="hud-sub">Manager Console</span></span>
   <span class="hud-clock">Raise Day · <<print setup.clock()>></span>
-  <span class="hud-actions" title="Each piece of evidence takes about 30 minutes. The Job Rate meeting is at 4:00 PM.">
-    <<for _i to 0; _i lt 5; _i++>><<if _i lt $actions>><span class="pip on"></span><<else>><span class="pip"></span><</if>><</for>>
-    <<print $actions>> × 30 min left
+  <span class="hud-actions" title="Each thing you check takes 20 minutes. The meeting is at 4:00 PM.">
+    <<for _i to 0; _i lt 7; _i++>><<if _i lt $actions>><span class="pip on"></span><<else>><span class="pip"></span><</if>><</for>>
+    Time left: <<print $actions>> action<<if $actions isnot 1>>s<</if>>
   </span>
   <span class="hud-nav">
     <<if not $meeting>>[[Dashboard]] · [[Inbox]] · [[Raise worksheet|Allocate]]<</if>>
@@ -57,46 +61,72 @@ Job Rate
 <div class="titlecard">
 <div class="logo">◉</div>
 <h1>JOB RATE</h1>
-<p class="tag">a game about deciding what counts as work</p>
+<p class="tag">who decides what counts as work?</p>
 
-<p class="small">You are the new team lead of a five-person remote customer-support team. Today is raise day. You have until the 4:00 PM meeting to split a fixed raise pool, starting from numbers an algorithm already chose.</p>
+<p class="small">You just got promoted to team lead of a small remote customer support team. Today is raise day. A program called PulseScore has already decided how much of a raise everyone should get. Your job is to either sign off on it or change it before the 4:00 meeting.</p>
 
-<p class="small">You can gather about five pieces of evidence before the meeting. Choose carefully, because you won't have time for all of them. Everything you read comes from inside the company: Slack, HR forms, dashboards, self-reviews.</p>
+<p class="small">It takes about 15 minutes to play, and different choices lead to different endings.</p>
 
-<p class="small">Play time is about 15 minutes. Replaying gives different results.</p>
+<p class="begin">[[How to play →|HowToPlay]]</p>
+<p class="small">[[Skip and start|Welcome]]</p>
+</div>
 
-<p class="begin">[[Log in to PulseScore →|Welcome]]</p>
+
+:: HowToPlay [nohud]
+<div class="howto">
+<h2>How to play</h2>
+
+<ol>
+<li><b>Read the email from HR.</b> It explains the rules for raises.</li>
+<li><b>Look around the team dashboard.</b> Click someone's name to see their profile and their PulseScore. "Why this score?" shows what the program counted.</li>
+<li><b>Gather evidence.</b> Links marked <span class="cost">20 min</span> cost time. You only have <b>7 actions</b> before the meeting (each one is 20 minutes), and there are 13 things to check, so you can't do everything. You have to pick. Asking the PulseScore assistant ("Insight") is free.</li>
+<li><b>Open the raise worksheet</b> and use the − and + buttons to move raise points around. The total always has to equal 15.0.</li>
+<li><b>Explain big changes.</b> If you move anyone's raise by 1.0 or more, you have to pick a reason from the evidence you found.</li>
+<li><b>Go to the 4:00 meeting</b> and see if HR accepts it. Then skip ahead to next quarter and see what happened to your team.</li>
+</ol>
+
+<h3>A few terms</h3>
+<ul>
+<li><b>PulseScore:</b> the company's 0 to 100 rating for each employee, based on things like keystrokes and tickets closed.</li>
+<li><b>Screenshots:</b> the tracking software takes pictures of employees' screens. You can look at them, but the employee gets notified.</li>
+<li><b>Hard data</b> means screenshots and ticket numbers. HR approves these. Opinions and self-reviews usually get pushed back on.</li>
+</ul>
+
+<p class="muted">There's no "right" answer. Every option helps someone and costs someone else.</p>
+
+<p class="begin">[[Start the game →|Welcome]]</p>
 </div>
 
 
 :: Welcome
 <div class="mail">
-<div class="mail-head"><b>From:</b> Renee Walsh, People Operations<br><b>To:</b> You<br><b>Subject:</b> Congrats + your first Job Rate cycle (due 4:00 PM today)</div>
+<div class="mail-head"><b>From:</b> Renee Walsh, People Operations<br><b>To:</b> You<br><b>Subject:</b> Congrats!! + your first raise cycle (due 4:00 today)</div>
 
-Hi, and congratulations on the promotion!
+Hi, and congrats on the promotion!
 
-Your first big task as team lead is today's raise cycle. Here is how it works:
+Your first big task as team lead is today's raise cycle. Quick rundown:
 
-* Your team's raise pool is <b>15.0 points</b>, which is 3% per person on average. The pool is fixed. Points you give one person come from someone else.
-* To save you time, <b>PulseScore has already filled in every raise</b> from each person's score. Most leads submit as-is and are done by lunch. 🙂
-* Any change of <b>1.0 point or more</b> to a raise needs a written justification for HR.
-* <b>Calibrated justifications</b> (activity captures and ticket data) get approved fastest. Opinions tend not to survive calibration.
-* Under Transparency Policy 4.2, <b>employees are notified when you open their activity captures.</b>
+* Your team's raise pool is <b>15.0 points</b> total, about 3% per person. It's fixed, so if you give someone more, someone else gets less.
+* <b>PulseScore already filled in everyone's raise</b> based on their score. Most leads just submit it and they're done by lunch. 🙂
+* If you change anyone's raise by <b>1.0 point or more</b>, you need to give HR a reason.
+* Reasons backed by <b>hard data</b> (screenshots or ticket numbers) get approved the fastest. Opinions usually don't.
+* Heads up: under our Transparency Policy, <b>employees get a notice when you open their screenshots.</b>
 
-Why do we do it this way? Managers are human, and humans play favorites, usually without meaning to. PulseScore looks at everyone through the same lens: active time, keystrokes, tickets closed, handle time. It removes the guesswork and the bias. Hard work gets seen, and nobody gets a raise for being likeable.
+Why do we do it like this? Managers are human, and humans have favorites even when they don't mean to. PulseScore looks at everyone the same way: active time, keystrokes, tickets closed, how long tickets take. No guessing, no bias. If you work hard, it shows up, and nobody gets a raise just for being likable.
 
-See you at 4:00!
+See you at 4!
 
 Renee
 </div>
 
-[[Open the team dashboard →|Dashboard]]
+[[Go to the team dashboard →|Dashboard]]
 
 
 :: Dashboard
-<<if $actions lte 0>><div class="warn">It's 3:30. You're out of time for evidence. Open the raise worksheet and finalize before the 4:00 meeting.</div><</if>>
-<h2>Team Overview: Tier 2 Support (Remote)</h2>
-<p class="muted">Raise pool: 15.0 points · Recommendations pre-filled by PulseScore</p>
+<<if $actions lte 0>><div class="warn">It's 3:20. You're out of time for evidence. Open the raise worksheet and finalize before the 4:00 meeting.</div><</if>>
+<h2>Your team</h2>
+<p class="muted">Raise pool: 15.0 points · Raises already filled in by PulseScore</p>
+<div class="tip">👉 Click a name to see that person's profile and evidence. When you're ready, open the raise worksheet at the bottom.</div>
 
 <div class="team">
 <<for _k range setup.order>>
@@ -104,7 +134,7 @@ Renee
   <span class="avatar"><<print setup.initials(_k)>></span>
   <span class="emp-name"><<link `setup.names[_k]` `setup.profile[_k]`>><</link>><br><span class="muted"><<print setup.roles[_k]>></span></span>
   <span @class="'badge ' + setup.band(_k)"><<print setup.scores[_k]>></span>
-  <span class="emp-raise">Rec. raise<br><b><<print $hr[_k].toFixed(1)>></b></span>
+  <span class="emp-raise">Raise<br><b><<print $hr[_k].toFixed(1)>></b></span>
 </div>
 <</for>>
 </div>
@@ -113,7 +143,7 @@ Renee
 <span class="insight-icon">✦</span> <b>Insight:</b> Your team's recommendations are ready! Submitting as-is takes about 30 seconds. [[Ask Insight a question|Insight]]
 </div>
 
-<h3>Other evidence</h3>
+<h3>Team-wide evidence</h3>
 <<act "teamReport" "Pull the Q3 new-hire ramp report" "TeamReport">>
 
 <p class="next">[[Open the raise worksheet →|Allocate]]</p>
@@ -134,9 +164,10 @@ Renee
 
 <div class="evidence-list">
 <<act "danaTickets" "Check Dana's ticket history" "DanaTickets">>
-<<act "danaShots" "Open Dana's activity captures (logged)" "DanaShots">>
-<<act "theo" "Ask Theo how the queue really works" "TheoTalk">>
-<<act "danaSelf" "read self-review" "DanaSelf" "quiet">>
+<<act "danaShots" "Look at Dana's screenshots (she gets notified)" "DanaShots">>
+<<act "theo" "Message Theo about how the queue really works" "TheoTalk">>
+<<act "danaCall" "Hop on a quick video call with Dana" "DanaCall">>
+<<act "danaSelf" "read her self-review" "DanaSelf" "quiet">>
 </div>
 
 [[← Back to team|Dashboard]]
@@ -157,9 +188,10 @@ Renee
 
 <div class="evidence-list">
 <<act "marcusTickets" "Check Marcus's ticket history" "MarcusTickets">>
-<<act "marcusShots" "Open Marcus's activity captures (logged)" "MarcusShots">>
-<<act "priya" "Reply to Priya, the new hire" "PriyaTalk">>
-<<act "marcusSelf" "read self-review" "MarcusSelf" "quiet">>
+<<act "marcusShots" "Look at Marcus's screenshots (he gets notified)" "MarcusShots">>
+<<act "priya" "Message Priya, one of the new hires" "PriyaTalk">>
+<<act "marcusCall" "Hop on a quick video call with Marcus" "MarcusCall">>
+<<act "marcusSelf" "read his self-review" "MarcusSelf" "quiet">>
 </div>
 
 [[← Back to team|Dashboard]]
@@ -173,6 +205,7 @@ Renee
 <p class="tiny">Top three contributing factors. Model weights are proprietary.</p>
 </details>
 <p class="quiet">No flags. Lena's numbers have barely moved in three years. Insight calls her "a consistent contributor."</p>
+<div class="evidence-list"><<act "lena" "Message Lena" "LenaTalk">></div>
 [[← Back to team|Dashboard]]
 
 
@@ -183,7 +216,7 @@ Renee
 <ul><li>▼ Average handle time: <b>22m</b></li><li>● Tickets closed: <b>176</b></li><li>▲ Active time: <b>93%</b></li></ul>
 <p class="tiny">Top three contributing factors. Model weights are proprietary.</p>
 </details>
-<div class="evidence-list"><<act "theo" "Ask Theo how the queue really works" "TheoTalk">></div>
+<div class="evidence-list"><<act "theo" "Message Theo about how the queue really works" "TheoTalk">></div>
 [[← Back to team|Dashboard]]
 
 
@@ -194,7 +227,8 @@ Renee
 <ul><li>▼ Tickets closed: <b>121</b></li><li>▲ Active time: <b>95%</b></li><li>● Average handle time: <b>11m</b></li></ul>
 <p class="tiny">Top three contributing factors. Model weights are proprietary.</p>
 </details>
-<p class="quiet">Overnight volume is about a third of daytime volume. PulseScore compares Aisha's ticket count to the whole team, because "the model doesn't segment by shift (roadmap item)."</p>
+<p class="quiet">Aisha works nights, when the support line is a lot quieter.</p>
+<div class="evidence-list"><<act "aishaData" "Pull the overnight shift data" "AishaData">></div>
 [[← Back to team|Dashboard]]
 
 
@@ -227,13 +261,13 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 <p class="muted">Queue note: median customer wait time is <b>down 18%</b> since Q1. Most of the drop comes from simple password and billing-date tickets, which Dana clears within minutes of arrival.</p>
 
 <div class="insight-strip"><span class="insight-icon">✦</span> <b>Insight:</b> Ticket difficulty is not a PulseScore factor. Every customer deserves a fast answer!</div>
-<p class="tiny">✓ Usable as a <b>calibrated</b> justification for Dana's raise.</p>
+<p class="tiny">✓ HR counts this as <b>hard data</b>, so you can use it to justify changing Dana's raise.</p>
 [[← Back to Dana|DanaProfile]]
 
 
 :: DanaShots
 <<if setup.spend("danaShots")>><<set $views++>><<run $viewed.push("Dana")>><</if>>
-<h2>Activity captures: Dana Reyes, Tue 10:00–14:00</h2>
+<h2>Screenshots: Dana Reyes, Tuesday 10 AM to 2 PM</h2>
 <p class="logged">● Your access has been logged. Dana Reyes will be notified (Policy 4.2).</p>
 <div class="shots">
 <div class="shot"><span class="ts">10:10</span>Ticket queue, sorted by <b>"Est. handle time ↑"</b>. The filter hides everything tagged <i>escalation</i>.</div>
@@ -241,7 +275,7 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 <div class="shot"><span class="ts">12:40</span>Lunch. The browser is open to a search: <i>"how to stop feeling sick before work"</i>.</div>
 <div class="shot"><span class="ts">13:20</span>A Slack DM to her sister, half visible: <i>"if I drop below 85 again I genuinely don't know what I'll do, they don't look at anything else"</i>.</div>
 </div>
-<p class="tiny">✓ Usable as a <b>calibrated</b> justification. HR prefers captures.</p>
+<p class="tiny">✓ HR counts this as <b>hard data</b>. Screenshots are HR's favorite kind of proof.</p>
 [[← Back to Dana|DanaProfile]]
 
 
@@ -256,7 +290,7 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 <div class="msg them">I'm doing what the customer needs and it costs me points. Marcus is doing what the *team* needs and it costs him way more</div>
 <div class="msg them">anyway. you asked</div>
 </div>
-<p class="tiny">Usable as a justification (testimony, not calibrated).</p>
+<p class="tiny">You can cite this, but HR will see it as just someone's opinion.</p>
 [[← Back to team|Dashboard]]
 
 
@@ -284,21 +318,21 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 </table>
 <p class="muted">Internal notes search: <b>31 tickets</b> closed by new hires Priya Shah and Jordan Lee include notes like <i>"per Marcus"</i> or <i>"Marcus walked me through this."</i> Those tickets count toward Priya and Jordan.</p>
 <div class="insight-strip"><span class="insight-icon">✦</span> <b>Insight:</b> Ticket notes are unstructured text and are excluded from scoring.</div>
-<p class="tiny">✓ Usable as a <b>calibrated</b> justification for Marcus's raise.</p>
+<p class="tiny">✓ HR counts this as <b>hard data</b>, so you can use it to justify changing Marcus's raise.</p>
 [[← Back to Marcus|MarcusProfile]]
 
 
 :: MarcusShots
 <<if setup.spend("marcusShots")>><<set $views++>><<run $viewed.push("Marcus")>><</if>>
-<h2>Activity captures: Marcus Bell, Tue 13:00–17:00</h2>
+<h2>Screenshots: Marcus Bell, Tuesday 1 PM to 5 PM</h2>
 <p class="logged">● Your access has been logged. Marcus Bell will be notified (Policy 4.2).</p>
 <div class="shots">
 <div class="shot"><span class="ts">13:10</span>A video call, <b>"Priya / billing walkthrough."</b> Priya is sharing her screen and Marcus is pointing at a refund field. Keyboard idle for 47 minutes. <span class="flag">IDLE</span></div>
 <div class="shot"><span class="ts">14:30</span>A document titled <b>"Refunds the right way (for new folks)."</b> It is 14 pages long, and Marcus wrote it.</div>
 <div class="shot"><span class="ts">15:05</span>Another call, <b>"Jordan / chargebacks."</b> Keyboard idle for 52 minutes. <span class="flag">IDLE</span></div>
-<div class="shot"><span class="ts">16:45</span>A calendar block: <i>"Pick up Nia 5:15 — DON'T be late again."</i></div>
+<div class="shot"><span class="ts">16:45</span>A calendar block: <i>"Pick up Nia 5:15!! DON'T be late again"</i></div>
 </div>
-<p class="tiny">✓ Usable as a <b>calibrated</b> justification. HR prefers captures.</p>
+<p class="tiny">✓ HR counts this as <b>hard data</b>. Screenshots are HR's favorite kind of proof.</p>
 [[← Back to Marcus|MarcusProfile]]
 
 
@@ -315,8 +349,111 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <div class="msg them">the score says he's idle. he is literally the least idle person here</div>
 <div class="msg them">please don't tell him I said anything 🙏</div>
 </div>
-<p class="tiny">Usable as a justification (testimony, not calibrated).</p>
+<p class="tiny">You can cite this, but HR will see it as just someone's opinion.</p>
 [[← Back to Marcus|MarcusProfile]]
+
+
+
+:: DanaCall
+<<spend "danaCall">>
+<h2>Video call: Dana Reyes</h2>
+<div class="chat">
+<div class="msg them"><b>Dana:</b> hi!! sorry, my camera's kind of blurry. is this about raises? am I in trouble?</div>
+</div>
+<<if $danaQ is "">>
+<div class="choices">
+<<link "“You're not in trouble. How do you decide which tickets to take?”" "DanaCall">><<set $danaQ to "pick">><</link>><br>
+<<link "“Your numbers are amazing. Are you doing okay, though?”" "DanaCall">><<set $danaQ to "okay">><</link>><br>
+<<link "“Some people say you skip the hard tickets. Is that true?”" "DanaCall">><<set $danaQ to "skip">><</link>>
+</div>
+<<else>>
+<div class="chat">
+<<if $danaQ is "pick">>
+<div class="msg me">You're not in trouble. How do you decide which tickets to take?</div>
+<div class="msg them"><b>Dana:</b> honestly? I sort by how long they'll take. if I can close it in 5 minutes, I grab it</div>
+<div class="msg them"><b>Dana:</b> I know that sounds bad. but nobody ever told me to do it differently. the dashboard shows tickets closed, so I close tickets</div>
+<div class="msg them"><b>Dana:</b> the hard ones take like an hour and your score tanks for the whole day. I tried once in March and dropped to 84. I panicked</div>
+<<elseif $danaQ is "okay">>
+<div class="msg me">Your numbers are amazing. Are you doing okay, though?</div>
+<div class="msg them"><b>Dana:</b> …yeah! I mean. yeah</div>
+<div class="msg them"><b>Dana:</b> I check my score like 10 times a day. I don't really take lunch anymore because active time drops if I step away</div>
+<div class="msg them"><b>Dana:</b> after the layoffs in the spring everyone with a low score was just gone. so I'm fine. I'm just making sure I'm not next</div>
+<<else>>
+<div class="msg me">Some people say you skip the hard tickets. Is that true?</div>
+<div class="msg them"><b>Dana:</b> oh. um</div>
+<div class="msg them"><b>Dana:</b> I mean, I take the ones I'm good at? customers get fast answers. my CSAT is 4.8</div>
+<div class="msg them"><b>Dana:</b> was it Theo? it was probably Theo. look, I'd learn escalations if somebody trained me and my score didn't get wrecked while I learned. that's not a real option here</div>
+<</if>>
+<div class="msg them"><b>Dana:</b> anyway, thanks for checking in. my old manager never did that</div>
+</div>
+<p class="tiny">You can cite this call, but HR will count it as Dana's own account.</p>
+<</if>>
+[[← Back to Dana|DanaProfile]]
+
+
+:: MarcusCall
+<<spend "marcusCall">>
+<h2>Video call: Marcus Bell</h2>
+<div class="chat">
+<div class="msg them"><b>Marcus:</b> hey, congrats on the new role. what's up?</div>
+</div>
+<<if $marcusQ is "">>
+<div class="choices">
+<<link "“How are the new hires doing?”" "MarcusCall">><<set $marcusQ to "hires">><</link>><br>
+<<link "“Your PulseScore is really low. What's going on?”" "MarcusCall">><<set $marcusQ to "score">><</link>><br>
+<<link "“If training was hurting your raise, would you stop?”" "MarcusCall">><<set $marcusQ to "stop">><</link>>
+</div>
+<<else>>
+<div class="chat">
+<<if $marcusQ is "hires">>
+<div class="msg me">How are the new hires doing?</div>
+<div class="msg them"><b>Marcus:</b> good, actually! Priya almost quit in week 3 but she's solid now. Jordan's still nervous about chargebacks but he'll get there</div>
+<div class="msg them"><b>Marcus:</b> the billing tool is a nightmare. nobody wrote down how it actually works, so I made a doc. it's like 14 pages now lol</div>
+<div class="msg them"><b>Marcus:</b> when I started here nobody trained me and I messed up for months. just didn't want that for them</div>
+<<elseif $marcusQ is "score">>
+<div class="msg me">Your PulseScore is really low. What's going on?</div>
+<div class="msg them"><b>Marcus:</b> yeah, I saw. 41. the "idle" thing is from training calls. when Priya's sharing her screen I'm not typing, I'm just talking her through it</div>
+<div class="msg them"><b>Marcus:</b> I know how it looks. I've been here 6 years and the number says I'm the worst one on the team</div>
+<div class="msg them"><b>Marcus:</b> I'm not gonna lie, it stings a little</div>
+<<else>>
+<div class="msg me">If training was hurting your raise, would you stop?</div>
+<div class="msg them"><b>Marcus:</b> …honestly? probably</div>
+<div class="msg them"><b>Marcus:</b> I've got a daughter and daycare isn't cheap. I like helping, but I can't keep losing money for it</div>
+<div class="msg them"><b>Marcus:</b> if the company wants me closing tickets instead, I'll close tickets. I just think the new people are gonna have a rough time</div>
+<</if>>
+<div class="msg them"><b>Marcus:</b> anyway, I gotta jump. Priya's waiting on a call</div>
+</div>
+<p class="tiny">You can cite this call, but HR will count it as Marcus's own account.</p>
+<</if>>
+[[← Back to Marcus|MarcusProfile]]
+
+
+:: LenaTalk
+<<spend "lena">>
+<h2>Slack: Lena Ortiz</h2>
+<div class="chat">
+<div class="msg me">Hey Lena, quick question for raise day. How do you keep your numbers so steady?</div>
+<div class="msg them">lol is this a trick question</div>
+<div class="msg them">ok honestly. when I'm reading long tickets or policy docs, active time drops because I'm not clicking anything. so I have a little USB thing that wiggles the mouse</div>
+<div class="msg them">half the team has one. it's not cheating, it's just making the software count the reading I'm actually doing</div>
+<div class="msg them">please don't tell IT 😅</div>
+</div>
+<p class="tiny">So "active time" isn't only measuring work. It's also measuring who knows how to fool it.</p>
+[[← Back to Lena|LenaProfile]]
+
+
+:: AishaData
+<<spend "aishaData">>
+<h2>Shift report: overnight vs. daytime</h2>
+<table class="data">
+<tr><th></th><th>Overnight (Aisha)</th><th>Daytime (team average)</th></tr>
+<tr><td>Tickets coming in per shift</td><td><b>14</b></td><td>41</td></tr>
+<tr><td>Share of incoming tickets Aisha closes</td><td><b>96%</b></td><td>—</td></tr>
+<tr><td>CSAT</td><td>4.6</td><td>4.5</td></tr>
+</table>
+<p class="muted">Aisha closes almost every ticket that comes in overnight. There just aren't many. PulseScore compares her ticket count to the daytime team anyway, because "the model doesn't separate shifts yet (roadmap item)."</p>
+<p class="tiny">✓ HR counts this as <b>hard data</b>, so you can use it to justify changing Aisha's raise.</p>
+[[← Back to Aisha|AishaProfile]]
 
 
 :: TeamReport
@@ -329,7 +466,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <tr><td>Still employed at 90 days</td><td>2 of 2</td><td>1 of 3</td></tr>
 </table>
 <p class="muted"><b>Attribution:</b> not available. PulseScore measures individuals, and team outcomes are not assigned to any one person.</p>
-<p class="tiny">Usable as a justification, but HR classifies it as <b>not attributable</b>.</p>
+<p class="tiny">You can cite this, but HR will say it can't be tied to one person.</p>
 [[← Back to team|Dashboard]]
 
 
@@ -368,21 +505,21 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: Inbox
 <h2>Inbox</h2>
-<<set _used to 5 - $actions>>
+<<set _used to 7 - $actions>>
 
 <<if $views gt 0 and $log.length gt $log.indexOf(setup.firstShot()) + 1>>
 <div class="note">
 <b><<print $viewed.includes("Marcus") ? "Marcus Bell" : "Dana Reyes">></b> · Slack<br>
-<<if $viewed.includes("Marcus")>>hey, I got a notice that someone opened my activity captures today. is something wrong? happy to explain anything on there. the calls are training, I promise I'm not just sitting around<<else>>hi! I got an automated notice that my captures were opened 😅 just want to make sure everything's ok?? I can explain anything, I've been really on top of my numbers<</if>>
+<<if $viewed.includes("Marcus")>>hey, I got a notice that someone opened my screenshots today. is something wrong? happy to explain anything on there. the calls are training, I promise I'm not just sitting around<<else>>hi! I got an automated notice that my screenshots were opened 😅 just want to make sure everything's ok?? I can explain anything, I've been really on top of my numbers<</if>>
 </div>
 <</if>>
 
-<<if _used gte 4>>
-<div class="note"><b>Renee Walsh</b> · HR<br>Quick reminder before 4:00: captures are the strongest documentation we have. If you're planning any big changes, attach captures and calibration goes much more smoothly. Opinions tend not to survive calibration!</div>
+<<if _used gte 5>>
+<div class="note"><b>Renee Walsh</b> · HR<br>Quick reminder before 4:00: screenshots are the strongest proof we have. If you're making any big changes, attach screenshots and it'll go way smoother. Opinions usually don't get approved!</div>
 <</if>>
 
 <<if _used gte 2 and not $ev.priya>>
-<div class="note"><b>Priya Shah</b> · Slack<br>sorry to DM out of nowhere. Marcus said not to say anything but… do you have a minute today? <<if $actions gt 0>>[[Reply to Priya (30 min)|PriyaTalk]]<<else>><span class="muted">(no time left to reply)</span><</if>></div>
+<div class="note"><b>Priya Shah</b> · Slack<br>sorry to DM out of nowhere. Marcus said not to say anything but… do you have a minute today? <<if $actions gt 0>>[[Reply to Priya (20 min)|PriyaTalk]]<<else>><span class="muted">(no time left to reply)</span><</if>></div>
 <</if>>
 
 <<if _used gte 1>>
@@ -397,7 +534,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 :: Allocate
 <h2>Raise worksheet</h2>
 <<set _total to setup.total()>>
-<p class="muted">Use the buttons to move 0.5-point steps. The pool must total exactly <b>15.0</b>. Changes of 1.0 or more from the PulseScore recommendation need justification.</p>
+<div class="tip">Use − and + to move raises in 0.5 steps. Everything has to add up to exactly <b>15.0</b>. If you change someone by 1.0 or more, you'll have to give HR a reason on the next screen.</div>
 
 <div class="alloc">
 <<for _k range setup.order>>
@@ -429,12 +566,12 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<else>>
 <p class="next disabled">Balance the pool to continue.</p>
 <</if>>
-<<if $actions gt 0>><p class="muted">You still have time to gather evidence. Once you go to the meeting, you can't come back. [[Back to the dashboard|Dashboard]]</p><</if>>
+<<if $actions gt 0>><p class="muted">You still have time left to look for evidence. Once you go to the meeting you can't come back. [[Back to the dashboard|Dashboard]]</p><</if>>
 
 
 :: Justify
-<h2>Justification form</h2>
-<p class="muted">HR form JR-2. You can only cite evidence you have gathered. Calibrated evidence (✓) is approved fastest.</p>
+<h2>Explain your changes to HR</h2>
+<div class="tip">Pick a reason for each change. You can only choose evidence you actually looked at. Anything with a ✓ is hard data, which HR is much more likely to approve.</div>
 
 <<for _k range setup.adjusted()>>
 <<capture _k>>
@@ -461,10 +598,15 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<set $path to "accept">>
 <div class="chat">
 <div class="msg them"><b>Renee:</b> Oh, lovely, these match the recommendations. You'd be amazed how many first-time leads spend all afternoon second-guessing the model.</div>
-<div class="msg bot"><b>Insight:</b> Great alignment! ✓ Your team's raises are now fully calibrated.</div>
-<div class="msg them"><b>Renee:</b> That's us done. Enjoy the rest of your afternoon!</div>
+<div class="msg bot"><b>Insight:</b> Great alignment! ✓ Your team's raises match the model.</div>
+<div class="msg them"><b>Renee:</b> Oh, one more thing. Marcus has been flagged for low engagement two quarters running. Insight recommends a Performance Improvement Plan. Want me to start one? It's just paperwork, honestly. It helps him "re-focus."</div>
 </div>
-[[Submit raises|Submitted]]
+<div class="choices">
+<<link "Yes, start the improvement plan" "Submitted">><<set $pip to true>><</link>><br>
+<span class="tiny">Marcus gets a formal 60-day plan to raise his PulseScore.</span><br><br>
+<<link "No, leave Marcus alone for now" "Submitted">><</link>><br>
+<span class="tiny">Renee shrugs and says the flag will come up again next quarter.</span>
+</div>
 
 <<elseif _flag.length is 0>>
 <<set $path to "proof">>
@@ -486,16 +628,26 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <</if>>
 <<if $ev.priya>><div class="msg me"><i>You think of Priya's message:</i> "the score says he's idle. he is literally the least idle person here."</div><</if>>
 <<if $ev.theo>><div class="msg me"><i>You think of Theo:</i> "She's doing exactly what the dashboard pays for."</div><</if>>
-<div class="msg them"><b>Renee:</b> Look, I'm not saying you're wrong. I'm saying I can't take "trust me" to calibration. If the director asks why Dana got less than the model said, I need something better than vibes.</div>
-<div class="msg them"><b>Renee:</b> Here's the easy fix. I can pull <<print setup.pullTargets(_flag)>>'s activity captures right now. Two minutes. Then it's documented and it goes straight through.</div>
+<div class="msg them"><b>Renee:</b> Look, I'm not saying you're wrong. I'm saying I can't take "trust me" to my director. If my director asks why these numbers are different from what the model said, I need something better than vibes.</div>
 </div>
 
+<<for _a range $argued>><div class="chat"><<print setup.argument(_a)>></div><</for>>
+
+<<if $argued.length lt 2 and setup.argOptions().length gt 0>>
 <div class="choices">
-<<link "Let Renee pull the captures. Get it approved." "HRPull">><</link>><br>
-<span class="tiny">They'll be notified their captures were opened.</span><br><br>
-<<link "Submit it anyway, under your own name." "Submitted">><<set $path to "judgment">><</link>><br>
+<b>Push back on Renee?</b> (you can make up to 2 points)<br>
+<<for _o range setup.argOptions()>><<capture _o>><<link `setup.argLabel(_o)` "HRMeeting">><<run $argued.push(_o)>><</link>><br><</capture>><</for>>
+</div>
+<</if>>
+
+<div class="chat"><div class="msg them"><b>Renee:</b> <<if $argued.length gt 0>>Okay. I hear you, I really do. But none of that is something I can attach to a form. <</if>>Here's the easy fix. I can pull <<print setup.pullTargets(_flag)>>'s screenshots right now. Two minutes. Then it's documented and it goes straight through.</div></div>
+
+<div class="choices">
+<<link "Let Renee pull the screenshots so it gets approved" "HRPull">><</link>><br>
+<span class="tiny">They'll get a notice that their screenshots were opened.</span><br><br>
+<<link "Submit it anyway with your name on it" "Submitted">><<set $path to "judgment">><</link>><br>
 <span class="tiny">It goes on record as a manager override of PulseScore.</span><br><br>
-<<link "Withdraw your changes. Use PulseScore's numbers." "Submitted">><<set $path to "accept">><<set $reverted to true>><<set $raise to clone($hr)>><</link>><br>
+<<link "Take back your changes and use PulseScore's numbers" "Submitted">><<set $path to "accept">><<set $reverted to true>><<set $raise to clone($hr)>><</link>><br>
 <span class="tiny">Everyone gets the recommended raise.</span>
 </div>
 <</if>>
@@ -509,7 +661,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <div class="chat">
 <div class="msg them"><b>Renee:</b> Pulling now…</div>
 <<for _k range $pulled>><div class="msg them"><b>Renee:</b> <<print setup.names[_k]>>: <<print setup.pullNote(_k)>></div><</for>>
-<div class="msg sys">● Capture access logged. <<print $pulled.map(function (k) { return setup.names[k]; }).join(", ")>> will be notified (Policy 4.2).</div>
+<div class="msg sys">● Screenshot access logged. <<print $pulled.map(function (k) { return setup.names[k]; }).join(", ")>> will be notified (Policy 4.2).</div>
 <div class="msg them"><b>Renee:</b> There. Now it's documented. ✓ Approved.</div>
 <<if setup.up("marcus")>><div class="msg them"><b>Renee:</b> One condition on Marcus. From next sprint, he logs every coaching session as a <b>Coaching ticket</b> so PulseScore can see it. That's fair to him. Now it'll count.</div><</if>>
 <<if setup.down("dana")>><div class="msg them"><b>Renee:</b> Dana gets a rebalanced queue next quarter, including her share of escalations.</div><</if>>
@@ -552,7 +704,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 <<if _o.coach is "stopped">>
 <div class="note"><b>Marcus Bell</b> · Slack, week 2<br>
-<<if $reverted>>heard you tried to push for me in calibration. that means a lot, honestly. but<<else>>no hard feelings about the raise. I get it, the number's the number. but<</if>> I've got a kid and a daycare bill, so I'm doing what the dashboard wants now. if the new folks need help they can ping the #help channel<br><br><span class="tiny">Marcus closed 241 tickets this quarter. His PulseScore rose to <<print _o.marcusScore>>. He has not been on a training call since October.</span></div>
+<<if $reverted>>heard you tried to push for me in the meeting. that means a lot, honestly. but<<else>>no hard feelings about the raise. I get it, the number's the number. but<</if>> I've got a kid and a daycare bill, so I'm doing what the dashboard wants now. if the new folks need help they can ping the #help channel<br><br><<if $pip>>(also, the improvement plan was a nice touch. really made me feel valued)<br><br><</if>><span class="tiny">Marcus closed 241 tickets this quarter. His PulseScore rose to <<print _o.marcusScore>>. He has not been on a training call since October.</span></div>
 <div class="note"><b>New-hire ramp report</b><br>The Q1 cohort reached solo proficiency in <b>10 weeks</b> (Q3 cohort: 5). First-contact resolution fell to 49%.</div>
 <div class="note"><b>Priya Shah</b> · Slack, week 9<br>hey, wanted you to hear it from me. I accepted an offer somewhere else. the new hires keep asking me stuff and I don't know half of it, and nobody here has time to teach anymore. thank you for everything</div>
 <<elseif _o.coach is "captured">>
@@ -570,14 +722,14 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <div class="note"><b>Dana Reyes</b> · Slack<br>so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to <<print _o.danaScore>>, which honestly made me cry in the bathroom the first week<<if _o.coach isnot "stopped">>. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff<</if>><<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><br>also… I know someone opened my captures before review. I don't use the work laptop for anything personal anymore. like, anything<</if>></div>
 <div class="note"><b>Queue report</b><br>Median customer wait time is up <b><<print _o.wait>>%</b>. Simple tickets now sit for an average of 26 minutes. Three customers posted complaints about slow password resets.</div>
 <<else>>
-<div class="note"><b>Dana Reyes</b> · Q1 activity summary<br>Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.<<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><span class="tiny">After her captures were opened, Dana's "PS tracker" spreadsheet moved to her personal phone. Her captures now show nothing but tickets.</span><</if>></div>
+<div class="note"><b>Dana Reyes</b> · Q1 activity summary<br>Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.<<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><span class="tiny">After her screenshots were opened, Dana's "PS tracker" spreadsheet moved to her personal phone. Her screenshots now show nothing but tickets.</span><</if>></div>
 <div class="note"><b>Theo Park</b> · Slack<br>escalation queue is the longest it's been. I took two sick days in February. not complaining, just. it's a lot</div>
 <</if>>
 
 <<if _o.watched gte 2>>
 <div class="note"><b>Team pulse survey</b> · anonymous<br>"I don't ask questions in #help anymore. I text people."<br>"Everyone knows our screens get pulled now. So we look busy."<br>"The shared notes doc hasn't been touched since December."<br><span class="tiny">Activity on #help is down 61%. Active time is up 6%.</span></div>
 <<elseif _o.watched is 1>>
-<div class="note"><b>Team pulse survey</b> · anonymous<br>"Heard someone's captures got pulled at review time. Kind of changes how you use your laptop."</div>
+<div class="note"><b>Team pulse survey</b> · anonymous<br>"Heard someone's screenshots got pulled at review time. Kind of changes how you use your laptop."</div>
 <</if>>
 </div>
 
@@ -587,7 +739,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 :: YourScore [nohud]
 <<set _m to setup.managerScore()>>
 <div class="report">
-<p class="eyebrow">People Operations · Manager calibration</p>
+<p class="eyebrow">People Operations · Manager review</p>
 <h1>Your PulseScore: <span @class="'badge ' + (_m.score >= 75 ? 'high' : (_m.score >= 60 ? 'mid' : 'low'))"><<print _m.score>></span></h1>
 
 <details class="why" open><summary>Why this score?</summary>
@@ -599,7 +751,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <p class="tiny">PulseScore weighs 140+ signals. These are the top three contributing factors. Model weights are proprietary.</p>
 </details>
 
-<div class="note"><b>Renee Walsh</b> · HR<br>Hi! Your own Job Rate cycle is next week. Your director has PulseScore's recommendation pre-filled. As a reminder, under Policy 4.2, you'll be notified if anyone opens your activity captures. 🙂</div>
+<div class="note"><b>Renee Walsh</b> · HR<br>Hi! Your own Job Rate cycle is next week. Your director has PulseScore's recommendation pre-filled. As a reminder, under Policy 4.2, you'll be notified if anyone opens your screenshots. 🙂</div>
 </div>
 
 <p class="next">[[Log out →|Reflection]]</p>
@@ -610,21 +762,21 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <h1><<print ({accept: "Aligned", proof: "Approved", judgment: "On the Record"})[$path]>></h1>
 <p class="tag"><<print setup.endingLine()>></p>
 
-<p>You had two kinds of information. PulseScore gave you <b>objective metrics</b>: countable, consistent, and blind to anything it has no category for. Your own evidence gave you <b>qualitative outcomes</b>: richer, but harder to defend and easier to bias. Neither one was simply right.</p>
+<p>In this game you had two kinds of information. PulseScore gave you <b>numbers</b>. They're consistent, but they can't see anything the program doesn't have a category for. Your own digging gave you <b>the human side</b>, which tells you more but is harder to defend and easier to be biased about. Neither one was simply right.</p>
 
-<p>Dana's fast tickets really did make customers wait less. Marcus's calls really did keep new hires from quitting. Rewarding one cost the other, because the pool was fixed. And the only argument HR accepted for seeing the work the score missed was <i>more watching</i>.</p>
+<p>Dana's fast tickets really did cut customer wait times. Marcus's calls really did keep the new hires from quitting. Since the pool was fixed, rewarding one of them took money from the other. And the only kind of proof HR would accept for the work the score missed was more watching.</p>
 
-<p>This run you opened <b><<print $views>></b> employee capture file<<if $views isnot 1>>s<</if>> yourself<<if $pulled.length gt 0>>, and HR opened <b><<print $pulled.length>></b> more for you<</if>>.</p>
+<p>This playthrough you opened <b><<print $views>></b> employee screenshot file<<if $views isnot 1>>s<</if>> yourself<<if $pulled.length gt 0>>, and HR opened <b><<print $pulled.length>></b> more for you<</if>>.</p>
 
-<h3>Questions to sit with</h3>
+<h3>Some things to think about</h3>
 <ul>
-<li>When you trusted the score, whose work did you stop seeing? When you overrode it, whose work did you stop valuing?</li>
-<li>Was your judgment fairer than the algorithm, or was it just harder to audit?</li>
-<li>If the fix for a blind spot is more surveillance, is it a fix?</li>
-<li>What will your future employer's metric miss about you?</li>
+<li>When you trusted the score, whose work stopped counting? When you overrode it, whose work did you stop valuing?</li>
+<li>Was your judgment actually fairer than the algorithm, or just harder to check?</li>
+<li>If the only fix for a blind spot is watching people more, is that really a fix?</li>
+<li>What would a system like this miss about you at your future job?</li>
 </ul>
 
-<p>Every run ends differently. Try trusting the score, overriding it, or proving it wrong, and see who pays each time.</p>
+<p>Try playing again and make different choices. Trust the score, override it, or try to prove it wrong, and see who ends up paying for it each time.</p>
 
 <p class="next"><<link "Play again">><<run Engine.restart()>><</link>> · [[Sources and design notes|Sources]]</p>
 </div>
@@ -632,19 +784,19 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: Sources [nohud]
 <div class="reflect">
-<h2>Sources and how they shaped the game</h2>
+<h2>Sources and how we used them</h2>
 <ul class="refs">
-<li><b>Agre, P. E. (1994).</b> Surveillance and capture: Two models of privacy. <i>The Information Society, 10</i>(2), 101–127. Agre's "grammar of action" is why Insight has "no category for mentoring" and why HR's fix is a Coaching ticket that captures Marcus's help only as far as the form allows.</li>
-<li><b>Burrell, J. (2016).</b> How the machine "thinks": Understanding opacity in machine learning algorithms. <i>Big Data &amp; Society, 3</i>(1). This is the basis for the "Why this score?" panel, which lists three factors out of "140+" and stops there.</li>
-<li><b>Pasquale, F. (2015).</b> <i>The black box society.</i> Harvard University Press. His one-way mirror is literal in the game: you can open anyone's captures, but nobody can see the formula, and at the end you can't see yours either.</li>
-<li><b>Bernstein, E. S. (2012).</b> The transparency paradox. <i>Administrative Science Quarterly, 57</i>(2), 181–216. This is why opening captures changes behavior: people move real work to phones and DMs, and "look busy" for the camera.</li>
-<li><b>Ravid, D. M., et al. (2023).</b> A meta-analysis of the effects of electronic performance monitoring on work outcomes. <i>Personnel Psychology, 76</i>(1), 5–40. Monitoring shows no reliable performance benefit and more stress, which shapes Dana's "PS tracker" and her skipped lunches.</li>
-<li><b>Kellogg, K. C., Valentine, M. A., &amp; Christin, A. (2020).</b> Algorithms at work: The new contested terrain of control. <i>Academy of Management Annals, 14</i>(1), 366–410. Their record, rate, reward, and replace framework is the game loop. Dana's sorted queue and Marcus's phone calls are small forms of the resistance they describe.</li>
-<li><b>Lee, M. K. (2018).</b> Understanding perception of algorithmic decisions. <i>Big Data &amp; Society, 5</i>(1). People distrust algorithms on human tasks, but in the game the institution trusts PulseScore more than its people, so the player has to argue against the default.</li>
-<li><b>Pressly, L. (2024).</b> <i>The right to oblivion: Privacy and the good life.</i> Harvard University Press. This is behind the big score badges and the small gray self-reviews, and the endings where people get locked into what the data recorded.</li>
-<li><b>Andoh, E. (2026, November 1).</b> The hidden costs of workplace surveillance. <i>Monitor on Psychology, 57</i>(8). It provides the real-world context of keystroke and screenshot monitoring that PulseScore is modeled on.</li>
+<li><b>Agre, P. E. (1994).</b> Surveillance and capture: Two models of privacy. <i>The Information Society, 10</i>(2), 101–127. Agre says tracking systems only count activities that fit their categories. That's why Insight has "no category for mentoring," and why HR's fix is to make Marcus log his help as 15-minute tickets.</li>
+<li><b>Burrell, J. (2016).</b> How the machine "thinks": Understanding opacity in machine learning algorithms. <i>Big Data &amp; Society, 3</i>(1). We based the "Why this score?" panel on this. It only shows three factors out of "140+" and never explains the rest.</li>
+<li><b>Pasquale, F. (2015).</b> <i>The black box society.</i> Harvard University Press. Pasquale calls these systems a one-way mirror. In our game you can look at anyone's screenshots, but nobody gets to see the formula, and at the end you can't see yours either.</li>
+<li><b>Bernstein, E. S. (2012).</b> The transparency paradox. <i>Administrative Science Quarterly, 57</i>(2), 181–216. Bernstein found that people hide how they really work when they're watched. In the endings, opening screenshots makes the team move their real work to phones and DMs and just "look busy."</li>
+<li><b>Ravid, D. M., et al. (2023).</b> A meta-analysis of the effects of electronic performance monitoring on work outcomes. <i>Personnel Psychology, 76</i>(1), 5–40. They found monitoring doesn't reliably improve performance but does raise stress. That's where Dana's score-tracking spreadsheet and skipped lunches come from.</li>
+<li><b>Kellogg, K. C., Valentine, M. A., &amp; Christin, A. (2020).</b> Algorithms at work: The new contested terrain of control. <i>Academy of Management Annals, 14</i>(1), 366–410. Their idea that algorithms record, rate, reward, and replace workers is basically the game's loop. Dana sorting her queue and Marcus moving calls to his phone are small examples of the pushback they describe.</li>
+<li><b>Lee, M. K. (2018).</b> Understanding perception of algorithmic decisions. <i>Big Data &amp; Society, 5</i>(1). Lee found people trust algorithms less than humans for judging people. In our game the company trusts PulseScore more than its own employees, so the player has to argue against the default.</li>
+<li><b>Pressly, L. (2024).</b> <i>The right to oblivion: Privacy and the good life.</i> Harvard University Press. This is why the scores are big and colorful while self-reviews are small gray text, and why the endings lock people into whatever the data recorded about them.</li>
+<li><b>Andoh, E. (2026, November 1).</b> The hidden costs of workplace surveillance. <i>Monitor on Psychology, 57</i>(8). This gave us the real-world example of companies tracking keystrokes and screenshots, which PulseScore is based on.</li>
 </ul>
-<p class="tiny">Job Rate: Devarshi Dave, Yubin Jones, and Ishan Rawat. COMP-380 final project. All people and companies are fictional.</p>
+<p class="tiny">Job Rate by Devarshi Dave, Yubin Jones, and Ishan Rawat for COMP-380. All people and companies in the game are made up.</p>
 <p class="next"><<link "Play again">><<run Engine.restart()>><</link>></p>
 </div>
 
@@ -658,7 +810,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<if $ev[_key]>>
   <<link `"✓ " + _args[1]` _args[2]>><</link>> <span class="tiny">reviewed</span>
 <<elseif $actions gt 0>>
-  <<link `"▸ " + _args[1]` _args[2]>><</link>> <span class="cost">30 min</span>
+  <<link `"▸ " + _args[1]` _args[2]>><</link>> <span class="cost">20 min</span>
 <<else>>
   <span class="dead">▸ <<print _args[1]>></span> <span class="tiny">no time left</span>
 <</if>>
@@ -699,7 +851,7 @@ setup.firstShot = function () {
 
 setup.clock = function () {
   var v = State.variables;
-  var m = v.meeting ? 16 * 60 : 13 * 60 + (5 - v.actions) * 30;
+  var m = v.meeting ? 16 * 60 : 13 * 60 + (7 - v.actions) * 20;
   var h = Math.floor(m / 60), mm = m % 60;
   return (h > 12 ? h - 12 : h) + ":" + (mm < 10 ? "0" : "") + mm + " PM";
 };
@@ -724,24 +876,30 @@ setup.adjusted = function () {
 /* Evidence that can be cited, by employee: [key, label, type] */
 setup.evidence = {
   marcus: [
-    ["marcusShots", "✓ Activity captures: hours on screen-shared training calls", "measurable"],
-    ["marcusTickets", "✓ Ticket data: 31 new-hire tickets credit Marcus, difficulty 4.2", "measurable"],
+    ["marcusShots", "✓ Screenshots: hours of training calls with new hires", "measurable"],
+    ["marcusTickets", "✓ Ticket numbers: 31 new-hire tickets credit Marcus, difficulty 4.2", "measurable"],
     ["teamReport", "Ramp report: new hires proficient 4 weeks faster", "unattributable"],
     ["priya", "Priya's account of being trained by Marcus", "testimony"],
+    ["marcusCall", "What Marcus told you on your call", "self"],
     ["marcusSelf", "Marcus's self-review", "self"]
   ],
   dana: [
-    ["danaShots", "✓ Activity captures: queue sorted to skip hard tickets", "measurable"],
-    ["danaTickets", "✓ Ticket data: avg. difficulty 1.4 vs. team 3.1, 23 tickets released", "measurable"],
+    ["danaShots", "✓ Screenshots: her queue is sorted to skip hard tickets", "measurable"],
+    ["danaTickets", "✓ Ticket numbers: avg. difficulty 1.4 vs. team 3.1, 23 tickets released", "measurable"],
     ["theo", "Theo's account of the escalations he absorbs", "testimony"],
+    ["danaCall", "What Dana told you on your call", "self"],
     ["danaSelf", "Dana's self-review", "self"]
   ],
   theo: [
-    ["danaTickets", "✓ Ticket data: Theo closed 14 of Dana's released tickets", "measurable"],
+    ["danaTickets", "✓ Ticket numbers: Theo closed 14 of Dana's released tickets", "measurable"],
     ["theo", "Theo's own account of the escalation load", "testimony"]
   ],
-  lena: [],
-  aisha: []
+  lena: [
+    ["lena", "Lena's own account of how she keeps her numbers up", "self"]
+  ],
+  aisha: [
+    ["aishaData", "✓ Shift numbers: the overnight queue gets about a third of the tickets", "measurable"]
+  ]
 };
 
 setup.justOptions = function (k) {
@@ -761,14 +919,14 @@ setup.jtypeOf = function (k) {
 
 setup.jlabel = function (k) {
   var key = State.variables.just[k] || "judgment";
-  if (key === "pulled") { return "“activity captures (pulled by HR)”"; }
+  if (key === "pulled") { return "“screenshots (pulled by HR)”"; }
   var found = setup.evidence[k].find(function (e) { return e[0] === key; });
   return found ? "“" + found[1].replace(/^✓ /, "") + "”" : "“manager judgment,” no documentation";
 };
 
 setup.objection = function (k) {
   return {
-    judgment: "There's nothing attached. Calibration will read that as favoritism.",
+    judgment: "There's nothing attached. My director is going to read that as favoritism.",
     self: "A self-review is the employee grading themselves. I can't use that.",
     testimony: "That's one colleague's opinion. Colleagues have friendships.",
     unattributable: "That's a team number. The model can't say whose work it was, so neither can I."
@@ -794,12 +952,44 @@ setup.pull = function (list) {
 
 setup.pullNote = function (k) {
   return {
-    marcus: "captures show 3+ hours a day on video calls with new hires. Idle by keystroke, but clearly working. Attaching.",
-    dana: "captures show her queue filtered to hide escalations. That's documentable. Attaching.",
-    theo: "captures show back-to-back escalation tickets. Attaching.",
-    lena: "captures show 91% active time and steady output. Attaching.",
-    aisha: "captures show low overnight queue volume. Attaching."
+    marcus: "screenshots show 3+ hours a day on video calls with new hires. Idle by keystroke, but clearly working. Attaching.",
+    dana: "screenshots show her queue filtered to hide escalations. That's documentable. Attaching.",
+    theo: "screenshots show back-to-back escalation tickets. Attaching.",
+    lena: "screenshots show 91% active time and steady output. Attaching.",
+    aisha: "screenshots show low overnight queue volume. Attaching."
   }[k];
+};
+
+setup.argOptions = function () {
+  var v = State.variables, ev = v.ev, o = [];
+  if (setup.up("marcus") || setup.down("marcus")) { o.push("mentor"); }
+  if (setup.down("dana") || setup.up("dana")) { o.push("easy"); }
+  if (setup.adjusted().indexOf("aisha") !== -1) { o.push("night"); }
+  o.push("bias");
+  if (ev.lena) { o.push("gaming"); }
+  return o.filter(function (k) { return v.argued.indexOf(k) === -1; });
+};
+
+setup.argLabel = function (k) {
+  return {
+    mentor: "“The score can't see Marcus training the new hires.”",
+    easy: "“Dana's numbers are high because she only takes the easy tickets.”",
+    night: "“Aisha works nights. Of course she closes fewer tickets.”",
+    bias: "“You said PulseScore removes bias. It just hides it.”",
+    gaming: "“People are gaming active time. Lena literally told me how.”"
+  }[k];
+};
+
+setup.argument = function (k) {
+  var me = '<div class="msg me">' + setup.argLabel(k) + '</div>';
+  var r = {
+    mentor: '<div class="msg them"><b>Renee:</b> I believe you. But if it isn\'t logged, it didn\'t happen, as far as the system goes. That\'s not me being cold. That\'s just how a 400-person company works.</div><div class="msg bot"><b>Insight:</b> Training activities are not currently a scoring category. Would you like to suggest one? Feature requests are reviewed quarterly! ✨</div>',
+    easy: '<div class="msg them"><b>Renee:</b> Okay, but is that wrong? Somebody has to answer the password resets. Customers loved her. You\'re kind of punishing her for being efficient.</div><div class="msg bot"><b>Insight:</b> Ticket difficulty is not a PulseScore factor. All customers deserve fast service. 🙂</div>',
+    night: '<div class="msg them"><b>Renee:</b> Huh. Yeah, that one\'s fair, honestly. The model doesn\'t split by shift yet. It\'s on the roadmap. I still need it documented though.</div>',
+    bias: '<div class="msg them"><b>Renee:</b> I mean… it\'s the same formula for everyone. That\'s the definition of not biased, right?</div><div class="msg bot"><b>Insight:</b> PulseScore applies identical weights to every employee. Consistency is fairness. ✓</div><div class="msg me"><i>Same formula. Different jobs. You don\'t say it out loud.</i></div>',
+    gaming: '<div class="msg them"><b>Renee:</b> Wait, seriously? …Okay, please don\'t put that in writing. If that gets out, IT is going to want to install even more tracking.</div>'
+  }[k];
+  return me + r;
 };
 
 setup.outcome = function () {
@@ -834,7 +1024,7 @@ setup.managerScore = function () {
   if (v.path === "proof") {
     return {
       score: 79,
-      f1: "▲ Evidence diligence: <b>" + w + " capture file" + (w === 1 ? "" : "s") + " reviewed</b>",
+      f1: "▲ Evidence diligence: <b>" + w + " screenshot file" + (w === 1 ? "" : "s") + " opened</b>",
       f2: "● Deviation from recommendations: <b>documented</b>",
       f3: setup.down("dana") ? "▼ Customer wait time: <b>rising</b>" : "▲ Team ticket volume: <b>trending up</b>"
     };
@@ -843,7 +1033,7 @@ setup.managerScore = function () {
     score: 54,
     f1: "▼ Undocumented overrides: <b>" + setup.flagged().length + "</b>",
     f2: "▼ Employee complaints: <b>" + (setup.down("dana") ? 1 : 0) + "</b>",
-    f3: "⚑ Recommended: <b>calibration training</b>"
+    f3: "⚑ Recommended: <b>manager retraining</b>"
   };
 };
 
@@ -851,15 +1041,15 @@ setup.endingLine = function () {
   var v = State.variables, o = setup.outcome();
   if (v.path === "accept") {
     return v.reverted
-      ? "You saw what the score missed, and then signed off on the score."
-      : "You trusted the score. The numbers went up. Something else went down.";
+      ? "You saw what the score was missing, and you went with the score anyway."
+      : "You trusted the score. The numbers went up, but something else went down.";
   }
   if (v.path === "proof") {
     return o.coach === "captured"
-      ? "You made the invisible work visible, so now it is measured, capped, and logged."
-      : "You proved your case the only way the system accepts: by watching more closely.";
+      ? "You got the hidden work noticed, and now it gets measured, timed, and logged."
+      : "You proved your point the only way the system would accept, by watching people more.";
   }
-  return "You trusted your own judgment and put your name on it. Now you're the one being scored.";
+  return "You went with your gut and put your name on it. Now you're the one getting scored.";
 };
 
 setup.confetti = function () {
@@ -907,6 +1097,8 @@ h3 { margin-top: 1.4em; font-size: 1.05em; text-transform: uppercase; letter-spa
 .muted { color: var(--muted); }
 .tiny { font-size: .75em; color: var(--muted); }
 .quiet { font-size: .8em; color: #9aa1af; }
+.tip { background: #eef2ff; border: 1px solid #c7d2fe; padding: .6em 1em; border-radius: 10px; margin: .8em 0; font-size: .92em; }
+.howto ol li, .howto ul li { margin-bottom: .5em; }
 .warn { background: #fff7ed; border: 1px solid #fed7aa; padding: .7em 1em; border-radius: 10px; margin-bottom: 1em; }
 
 .badge { display: inline-block; min-width: 2.4em; text-align: center; padding: .25em .55em; border-radius: 10px; color: white; font-weight: 800; font-size: 1.35em; vertical-align: middle; }

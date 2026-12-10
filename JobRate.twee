@@ -1,0 +1,1004 @@
+:: StoryTitle
+Job Rate
+
+
+:: StoryData
+{
+  "ifid": "19CF2C3F-34E0-4350-A494-755024939869",
+  "format": "SugarCube",
+  "format-version": "2.37.3",
+  "start": "Start",
+  "zoom": 1
+}
+
+
+:: StoryInit
+<<set $actions to 5>>
+<<set $meeting to false>>
+<<set $log to []>>
+<<set $views to 0>>
+<<set $viewed to []>>
+<<set $ev to {
+  marcusSelf: false, marcusTickets: false, marcusShots: false, priya: false,
+  danaSelf: false, danaTickets: false, danaShots: false, theo: false,
+  teamReport: false
+}>>
+<<set $hr to { dana: 4.5, lena: 3.5, theo: 3.0, aisha: 2.5, marcus: 1.5 }>>
+<<set $raise to clone($hr)>>
+<<set $just to {}>>
+<<set $path to "">>
+<<set $reverted to false>>
+<<set $pulled to []>>
+<<set $insightAsked to []>>
+
+
+:: StoryCaption
+<<print setup.clock()>>
+
+
+:: PassageHeader
+<<if tags().includes("meeting")>><<set $meeting to true>><</if>>
+<<if not tags().includes("nohud")>>
+<div class="hud">
+  <span class="hud-brand">◉ PulseScore <span class="hud-sub">Manager Console</span></span>
+  <span class="hud-clock">Raise Day · <<print setup.clock()>></span>
+  <span class="hud-actions" title="Each piece of evidence takes about 30 minutes. The Job Rate meeting is at 4:00 PM.">
+    <<for _i to 0; _i lt 5; _i++>><<if _i lt $actions>><span class="pip on"></span><<else>><span class="pip"></span><</if>><</for>>
+    <<print $actions>> × 30 min left
+  </span>
+  <span class="hud-nav">
+    <<if not $meeting>>[[Dashboard]] · [[Inbox]] · [[Raise worksheet|Allocate]]<</if>>
+  </span>
+</div>
+<</if>>
+
+
+:: Start [nohud title]
+<div class="titlecard">
+<div class="logo">◉</div>
+<h1>JOB RATE</h1>
+<p class="tag">a game about deciding what counts as work</p>
+
+<p class="small">You are the new team lead of a five-person remote customer-support team. Today is raise day. You have until the 4:00 PM meeting to split a fixed raise pool, starting from numbers an algorithm already chose.</p>
+
+<p class="small">You can gather about five pieces of evidence before the meeting. Choose carefully, because you won't have time for all of them. Everything you read comes from inside the company: Slack, HR forms, dashboards, self-reviews.</p>
+
+<p class="small">Play time is about 15 minutes. Replaying gives different results.</p>
+
+<p class="begin">[[Log in to PulseScore →|Welcome]]</p>
+</div>
+
+
+:: Welcome
+<div class="mail">
+<div class="mail-head"><b>From:</b> Renee Walsh, People Operations<br><b>To:</b> You<br><b>Subject:</b> Congrats + your first Job Rate cycle (due 4:00 PM today)</div>
+
+Hi, and congratulations on the promotion!
+
+Your first big task as team lead is today's raise cycle. Here is how it works:
+
+* Your team's raise pool is <b>15.0 points</b>, which is 3% per person on average. The pool is fixed. Points you give one person come from someone else.
+* To save you time, <b>PulseScore has already filled in every raise</b> from each person's score. Most leads submit as-is and are done by lunch. 🙂
+* Any change of <b>1.0 point or more</b> to a raise needs a written justification for HR.
+* <b>Calibrated justifications</b> (activity captures and ticket data) get approved fastest. Opinions tend not to survive calibration.
+* Under Transparency Policy 4.2, <b>employees are notified when you open their activity captures.</b>
+
+Why do we do it this way? Managers are human, and humans play favorites, usually without meaning to. PulseScore looks at everyone through the same lens: active time, keystrokes, tickets closed, handle time. It removes the guesswork and the bias. Hard work gets seen, and nobody gets a raise for being likeable.
+
+See you at 4:00!
+
+Renee
+</div>
+
+[[Open the team dashboard →|Dashboard]]
+
+
+:: Dashboard
+<<if $actions lte 0>><div class="warn">It's 3:30. You're out of time for evidence. Open the raise worksheet and finalize before the 4:00 meeting.</div><</if>>
+<h2>Team Overview: Tier 2 Support (Remote)</h2>
+<p class="muted">Raise pool: 15.0 points · Recommendations pre-filled by PulseScore</p>
+
+<div class="team">
+<<for _k range setup.order>>
+<div class="emp">
+  <span class="avatar"><<print setup.initials(_k)>></span>
+  <span class="emp-name"><<link `setup.names[_k]` `setup.profile[_k]`>><</link>><br><span class="muted"><<print setup.roles[_k]>></span></span>
+  <span @class="'badge ' + setup.band(_k)"><<print setup.scores[_k]>></span>
+  <span class="emp-raise">Rec. raise<br><b><<print $hr[_k].toFixed(1)>></b></span>
+</div>
+<</for>>
+</div>
+
+<div class="insight-strip">
+<span class="insight-icon">✦</span> <b>Insight:</b> Your team's recommendations are ready! Submitting as-is takes about 30 seconds. [[Ask Insight a question|Insight]]
+</div>
+
+<h3>Other evidence</h3>
+<<act "teamReport" "Pull the Q3 new-hire ramp report" "TeamReport">>
+
+<p class="next">[[Open the raise worksheet →|Allocate]]</p>
+
+
+:: DanaProfile
+<h2>Dana Reyes <span class="badge high">94</span></h2>
+<p class="muted">Support Specialist II · 2 years · Top 2% company-wide</p>
+
+<details class="why"><summary>Why this score?</summary>
+<ul>
+<li>▲ Tickets closed: <b>412</b> (team median 190)</li>
+<li>▲ Active time: <b>97%</b> of logged hours</li>
+<li>▲ Average handle time: <b>4m 10s</b></li>
+</ul>
+<p class="tiny">PulseScore weighs 140+ signals. These are the top three contributing factors. Model weights are proprietary.</p>
+</details>
+
+<div class="evidence-list">
+<<act "danaTickets" "Check Dana's ticket history" "DanaTickets">>
+<<act "danaShots" "Open Dana's activity captures (logged)" "DanaShots">>
+<<act "theo" "Ask Theo how the queue really works" "TheoTalk">>
+<<act "danaSelf" "read self-review" "DanaSelf" "quiet">>
+</div>
+
+[[← Back to team|Dashboard]]
+
+
+:: MarcusProfile
+<h2>Marcus Bell <span class="badge low">41</span></h2>
+<p class="muted">Senior Support Specialist · 6 years · ⚠ Flagged: low engagement</p>
+
+<details class="why"><summary>Why this score?</summary>
+<ul>
+<li>▼ Active time: <b>54%</b> (long periods without input)</li>
+<li>▼ Tickets closed: <b>138</b> (team median 190)</li>
+<li>▼ Average handle time: <b>31m</b></li>
+</ul>
+<p class="tiny">PulseScore weighs 140+ signals. These are the top three contributing factors. Model weights are proprietary.</p>
+</details>
+
+<div class="evidence-list">
+<<act "marcusTickets" "Check Marcus's ticket history" "MarcusTickets">>
+<<act "marcusShots" "Open Marcus's activity captures (logged)" "MarcusShots">>
+<<act "priya" "Reply to Priya, the new hire" "PriyaTalk">>
+<<act "marcusSelf" "read self-review" "MarcusSelf" "quiet">>
+</div>
+
+[[← Back to team|Dashboard]]
+
+
+:: LenaProfile
+<h2>Lena Ortiz <span class="badge high">81</span></h2>
+<p class="muted">Support Specialist II · 3 years</p>
+<details class="why"><summary>Why this score?</summary>
+<ul><li>▲ Active time: <b>91%</b></li><li>● Tickets closed: <b>221</b></li><li>● Average handle time: <b>9m</b></li></ul>
+<p class="tiny">Top three contributing factors. Model weights are proprietary.</p>
+</details>
+<p class="quiet">No flags. Lena's numbers have barely moved in three years. Insight calls her "a consistent contributor."</p>
+[[← Back to team|Dashboard]]
+
+
+:: TheoProfile
+<h2>Theo Park <span class="badge mid">73</span></h2>
+<p class="muted">Support Specialist II · 4 years · Escalations rotation</p>
+<details class="why"><summary>Why this score?</summary>
+<ul><li>▼ Average handle time: <b>22m</b></li><li>● Tickets closed: <b>176</b></li><li>▲ Active time: <b>93%</b></li></ul>
+<p class="tiny">Top three contributing factors. Model weights are proprietary.</p>
+</details>
+<div class="evidence-list"><<act "theo" "Ask Theo how the queue really works" "TheoTalk">></div>
+[[← Back to team|Dashboard]]
+
+
+:: AishaProfile
+<h2>Aisha Grant <span class="badge mid">66</span></h2>
+<p class="muted">Support Specialist I · 1 year · Overnight shift (11 PM–7 AM)</p>
+<details class="why"><summary>Why this score?</summary>
+<ul><li>▼ Tickets closed: <b>121</b></li><li>▲ Active time: <b>95%</b></li><li>● Average handle time: <b>11m</b></li></ul>
+<p class="tiny">Top three contributing factors. Model weights are proprietary.</p>
+</details>
+<p class="quiet">Overnight volume is about a third of daytime volume. PulseScore compares Aisha's ticket count to the whole team, because "the model doesn't segment by shift (roadmap item)."</p>
+[[← Back to team|Dashboard]]
+
+
+:: DanaSelf
+<<spend "danaSelf">>
+<h2>Self-review: Dana Reyes</h2>
+<div class="selfreview">
+I know the score is what matters here, so I treat every shift like a sprint. When the restructuring happened last spring, three people with scores under 60 were let go. I am not going to be the fourth.
+
+I take the tickets I can close fast and close well. Customers notice: CSAT on my tickets is 4.8 out of 5, and queue wait times are down since I started working this way. I'm proud of that.
+
+I would like to learn escalations eventually. Right now I can't afford the hit to my handle time.
+</div>
+<p class="tiny">Self-reviews are not weighted in PulseScore.</p>
+[[← Back to Dana|DanaProfile]]
+
+
+:: DanaTickets
+<<spend "danaTickets">>
+<h2>Ticket history: Dana Reyes (Q3)</h2>
+<table class="data">
+<tr><th>Metric</th><th>Dana</th><th>Team</th></tr>
+<tr><td>Tickets closed</td><td>412</td><td>190 (median)</td></tr>
+<tr><td>Avg. ticket difficulty (1–5)</td><td><b>1.4</b></td><td>3.1</td></tr>
+<tr><td>CSAT</td><td>4.8</td><td>4.5</td></tr>
+<tr><td>Escalations accepted</td><td>0</td><td>11 (median)</td></tr>
+<tr><td>Tickets opened, then released to queue</td><td><b>23</b></td><td>2</td></tr>
+</table>
+<p class="muted">Of the 23 released tickets, 14 were later closed by Theo Park and 9 by Marcus Bell.</p>
+<p class="muted">Queue note: median customer wait time is <b>down 18%</b> since Q1. Most of the drop comes from simple password and billing-date tickets, which Dana clears within minutes of arrival.</p>
+
+<div class="insight-strip"><span class="insight-icon">✦</span> <b>Insight:</b> Ticket difficulty is not a PulseScore factor. Every customer deserves a fast answer!</div>
+<p class="tiny">✓ Usable as a <b>calibrated</b> justification for Dana's raise.</p>
+[[← Back to Dana|DanaProfile]]
+
+
+:: DanaShots
+<<if setup.spend("danaShots")>><<set $views++>><<run $viewed.push("Dana")>><</if>>
+<h2>Activity captures: Dana Reyes, Tue 10:00–14:00</h2>
+<p class="logged">● Your access has been logged. Dana Reyes will be notified (Policy 4.2).</p>
+<div class="shots">
+<div class="shot"><span class="ts">10:10</span>Ticket queue, sorted by <b>"Est. handle time ↑"</b>. The filter hides everything tagged <i>escalation</i>.</div>
+<div class="shot"><span class="ts">10:50</span>A personal spreadsheet titled <b>"PS tracker"</b>. It logs her PulseScore every day since March, with one cell highlighted red: <i>84, Apr 2</i>.</div>
+<div class="shot"><span class="ts">12:40</span>Lunch. The browser is open to a search: <i>"how to stop feeling sick before work"</i>.</div>
+<div class="shot"><span class="ts">13:20</span>A Slack DM to her sister, half visible: <i>"if I drop below 85 again I genuinely don't know what I'll do, they don't look at anything else"</i>.</div>
+</div>
+<p class="tiny">✓ Usable as a <b>calibrated</b> justification. HR prefers captures.</p>
+[[← Back to Dana|DanaProfile]]
+
+
+:: TheoTalk
+<<spend "theo">>
+<h2>Slack: Theo Park</h2>
+<div class="chat">
+<div class="msg me">Hey Theo, got a minute? How does the queue actually work day to day?</div>
+<div class="msg them">honest answer?</div>
+<div class="msg them">the easy stuff is gone before I log in. what's left is the angry enterprise customer whose refund broke three systems. that's my morning</div>
+<div class="msg them">Dana's not doing anything wrong, to be clear. she's doing exactly what the dashboard pays for. I'd probably do the same if I were 2 years in and scared</div>
+<div class="msg them">I'm doing what the customer needs and it costs me points. Marcus is doing what the *team* needs and it costs him way more</div>
+<div class="msg them">anyway. you asked</div>
+</div>
+<p class="tiny">Usable as a justification (testimony, not calibrated).</p>
+[[← Back to team|Dashboard]]
+
+
+:: MarcusSelf
+<<spend "marcusSelf">>
+<h2>Self-review: Marcus Bell</h2>
+<div class="selfreview">
+My numbers are down this quarter, I know. Two new hires started in August and I've spent most afternoons on calls with them, walking through refunds and the billing tool. That tool has about forty ways to make a mistake that a customer pays for later.
+
+I'd rather they learn it right. If ticket count is what's needed, I can pick it back up next quarter.
+</div>
+<p class="tiny">Self-reviews are not weighted in PulseScore.</p>
+[[← Back to Marcus|MarcusProfile]]
+
+
+:: MarcusTickets
+<<spend "marcusTickets">>
+<h2>Ticket history: Marcus Bell (Q3)</h2>
+<table class="data">
+<tr><th>Metric</th><th>Marcus</th><th>Team</th></tr>
+<tr><td>Tickets closed</td><td>138</td><td>190 (median)</td></tr>
+<tr><td>Avg. ticket difficulty (1–5)</td><td><b>4.2</b></td><td>3.1</td></tr>
+<tr><td>CSAT</td><td>4.7</td><td>4.5</td></tr>
+<tr><td>Tickets reassigned to him from teammates</td><td>9</td><td>—</td></tr>
+</table>
+<p class="muted">Internal notes search: <b>31 tickets</b> closed by new hires Priya Shah and Jordan Lee include notes like <i>"per Marcus"</i> or <i>"Marcus walked me through this."</i> Those tickets count toward Priya and Jordan.</p>
+<div class="insight-strip"><span class="insight-icon">✦</span> <b>Insight:</b> Ticket notes are unstructured text and are excluded from scoring.</div>
+<p class="tiny">✓ Usable as a <b>calibrated</b> justification for Marcus's raise.</p>
+[[← Back to Marcus|MarcusProfile]]
+
+
+:: MarcusShots
+<<if setup.spend("marcusShots")>><<set $views++>><<run $viewed.push("Marcus")>><</if>>
+<h2>Activity captures: Marcus Bell, Tue 13:00–17:00</h2>
+<p class="logged">● Your access has been logged. Marcus Bell will be notified (Policy 4.2).</p>
+<div class="shots">
+<div class="shot"><span class="ts">13:10</span>A video call, <b>"Priya / billing walkthrough."</b> Priya is sharing her screen and Marcus is pointing at a refund field. Keyboard idle for 47 minutes. <span class="flag">IDLE</span></div>
+<div class="shot"><span class="ts">14:30</span>A document titled <b>"Refunds the right way (for new folks)."</b> It is 14 pages long, and Marcus wrote it.</div>
+<div class="shot"><span class="ts">15:05</span>Another call, <b>"Jordan / chargebacks."</b> Keyboard idle for 52 minutes. <span class="flag">IDLE</span></div>
+<div class="shot"><span class="ts">16:45</span>A calendar block: <i>"Pick up Nia 5:15 — DON'T be late again."</i></div>
+</div>
+<p class="tiny">✓ Usable as a <b>calibrated</b> justification. HR prefers captures.</p>
+[[← Back to Marcus|MarcusProfile]]
+
+
+:: PriyaTalk
+<<spend "priya">>
+<h2>Slack: Priya Shah</h2>
+<div class="chat">
+<div class="msg them">sorry to DM out of nowhere. Marcus said not to say anything but</div>
+<div class="msg them">I heard raises are today and I saw his score on the team page</div>
+<div class="msg me">No, I'm glad you messaged. What's going on?</div>
+<div class="msg them">Week 3 I almost quit. I refunded a customer twice and corrupted their account and I was sure I was getting fired</div>
+<div class="msg them">Marcus got on a call and spent 2 hours fixing it with me. he never once made me feel stupid. he does that with Jordan too, basically every afternoon</div>
+<div class="msg them">my tickets have my name on them but half of what's in my head is his</div>
+<div class="msg them">the score says he's idle. he is literally the least idle person here</div>
+<div class="msg them">please don't tell him I said anything 🙏</div>
+</div>
+<p class="tiny">Usable as a justification (testimony, not calibrated).</p>
+[[← Back to Marcus|MarcusProfile]]
+
+
+:: TeamReport
+<<spend "teamReport">>
+<h2>Q3 New-Hire Ramp Report</h2>
+<table class="data">
+<tr><th></th><th>Q3 cohort (Priya, Jordan)</th><th>Q1 cohort</th></tr>
+<tr><td>Weeks to solo proficiency</td><td><b>5</b></td><td>9</td></tr>
+<tr><td>First-contact resolution</td><td><b>71%</b></td><td>52%</td></tr>
+<tr><td>Still employed at 90 days</td><td>2 of 2</td><td>1 of 3</td></tr>
+</table>
+<p class="muted"><b>Attribution:</b> not available. PulseScore measures individuals, and team outcomes are not assigned to any one person.</p>
+<p class="tiny">Usable as a justification, but HR classifies it as <b>not attributable</b>.</p>
+[[← Back to team|Dashboard]]
+
+
+:: Insight
+<h2><span class="insight-icon">✦</span> PulseScore Insight</h2>
+<p class="muted">Ask me anything about your team! Questions to Insight are free.</p>
+
+<div class="chat">
+<div class="msg bot">Hi! I'm Insight 👋 I'm here to help you make fair, data-driven decisions.</div>
+<<if $insightAsked.includes("dana")>>
+<div class="msg me">Why is Dana getting the biggest raise?</div>
+<div class="msg bot">Dana is your top performer on every tracked metric. She closed 2.2× the median ticket volume with 97% active time. Industry research suggests that rewarding top performers improves retention.* Reducing her raise sends a signal that measurable excellence is optional.<br><span class="tiny">*internal benchmark</span></div>
+<</if>>
+<<if $insightAsked.includes("marcus")>>
+<div class="msg me">Why is Marcus's score so low?</div>
+<div class="msg bot">Marcus's idle time is 3.1 standard deviations above the team mean. Would you like me to draft a Performance Improvement Plan? I have a great template!</div>
+<</if>>
+<<if $insightAsked.includes("mentor")>>
+<div class="msg me">Does PulseScore count mentoring or training new hires?</div>
+<div class="msg bot">I don't have a category for "mentoring." 🤔 If it's work, it should be a ticket! Would you like to create one?</div>
+<</if>>
+<<if $insightAsked.includes("bias")>>
+<div class="msg me">How do I know the score isn't biased?</div>
+<div class="msg bot">PulseScore treats every keystroke the same, whoever types it! Because the same model is applied to everyone, it is consistent by design. Consistency is fairness. ✓</div>
+<</if>>
+</div>
+
+<div class="choices">
+<<if not $insightAsked.includes("dana")>><<link "Why is Dana getting the biggest raise?" "Insight">><<run $insightAsked.push("dana")>><</link>><br><</if>>
+<<if not $insightAsked.includes("marcus")>><<link "Why is Marcus's score so low?" "Insight">><<run $insightAsked.push("marcus")>><</link>><br><</if>>
+<<if not $insightAsked.includes("mentor")>><<link "Does PulseScore count mentoring?" "Insight">><<run $insightAsked.push("mentor")>><</link>><br><</if>>
+<<if not $insightAsked.includes("bias")>><<link "How do I know the score isn't biased?" "Insight">><<run $insightAsked.push("bias")>><</link>><br><</if>>
+</div>
+[[← Back to team|Dashboard]]
+
+
+:: Inbox
+<h2>Inbox</h2>
+<<set _used to 5 - $actions>>
+
+<<if $views gt 0 and $log.length gt $log.indexOf(setup.firstShot()) + 1>>
+<div class="note">
+<b><<print $viewed.includes("Marcus") ? "Marcus Bell" : "Dana Reyes">></b> · Slack<br>
+<<if $viewed.includes("Marcus")>>hey, I got a notice that someone opened my activity captures today. is something wrong? happy to explain anything on there. the calls are training, I promise I'm not just sitting around<<else>>hi! I got an automated notice that my captures were opened 😅 just want to make sure everything's ok?? I can explain anything, I've been really on top of my numbers<</if>>
+</div>
+<</if>>
+
+<<if _used gte 4>>
+<div class="note"><b>Renee Walsh</b> · HR<br>Quick reminder before 4:00: captures are the strongest documentation we have. If you're planning any big changes, attach captures and calibration goes much more smoothly. Opinions tend not to survive calibration!</div>
+<</if>>
+
+<<if _used gte 2 and not $ev.priya>>
+<div class="note"><b>Priya Shah</b> · Slack<br>sorry to DM out of nowhere. Marcus said not to say anything but… do you have a minute today? <<if $actions gt 0>>[[Reply to Priya (30 min)|PriyaTalk]]<<else>><span class="muted">(no time left to reply)</span><</if>></div>
+<</if>>
+
+<<if _used gte 1>>
+<div class="note"><b>Dana Reyes</b> · Slack<br>hey!! congrats on the promotion 🎉 just wanted to say I've been hitting my numbers every single week, so if you need anything for review day lmk! (also is it true they're doing another restructuring round in spring? no pressure lol)</div>
+<</if>>
+
+<div class="note"><b>PulseScore Insight</b><br>Your team's raise recommendations are ready ✓ 4 of 5 employees are trending at or above expectations. 1 employee (Marcus Bell) is flagged for low engagement.</div>
+
+<div class="note"><b>Renee Walsh</b> · HR<br>Congrats + your first Job Rate cycle (due 4:00 PM today). [[Re-read|Welcome]]</div>
+
+
+:: Allocate
+<h2>Raise worksheet</h2>
+<<set _total to setup.total()>>
+<p class="muted">Use the buttons to move 0.5-point steps. The pool must total exactly <b>15.0</b>. Changes of 1.0 or more from the PulseScore recommendation need justification.</p>
+
+<div class="alloc">
+<<for _k range setup.order>>
+<<capture _k>>
+<div class="arow">
+  <span class="aname"><<print setup.names[_k]>> <span @class="'badge small ' + setup.band(_k)"><<print setup.scores[_k]>></span></span>
+  <span class="actrl">
+    <<link "−">><<run setup.adj(_k, -0.5)>><<goto "Allocate">><</link>>
+    <b class="aval"><<print $raise[_k].toFixed(1)>></b>
+    <<link "+">><<run setup.adj(_k, 0.5)>><<goto "Allocate">><</link>>
+  </span>
+  <span class="arec">rec. <<print $hr[_k].toFixed(1)>><<if Math.abs($raise[_k] - $hr[_k]) gte 1>> · <span class="needj">needs justification</span><</if>></span>
+</div>
+<</capture>>
+<</for>>
+</div>
+
+<p class="total">Pool used: <b><<print _total.toFixed(1)>></b> / 15.0
+<<if _total gt 15>> · <span class="needj">over by <<print (_total - 15).toFixed(1)>></span><<elseif _total lt 15>> · <span class="needj"><<print (15 - _total).toFixed(1)>> unassigned</span><</if>></p>
+
+<<link "Reset to PulseScore recommendations">><<set $raise to clone($hr)>><<goto "Allocate">><</link>>
+
+<<if _total is 15>>
+<<if setup.adjusted().length gt 0>>
+<p class="next">[[Write justifications →|Justify]]</p>
+<<else>>
+<p class="next">[[Go to the 4:00 Job Rate meeting →|HRMeeting]]</p>
+<</if>>
+<<else>>
+<p class="next disabled">Balance the pool to continue.</p>
+<</if>>
+<<if $actions gt 0>><p class="muted">You still have time to gather evidence. Once you go to the meeting, you can't come back. [[Back to the dashboard|Dashboard]]</p><</if>>
+
+
+:: Justify
+<h2>Justification form</h2>
+<p class="muted">HR form JR-2. You can only cite evidence you have gathered. Calibrated evidence (✓) is approved fastest.</p>
+
+<<for _k range setup.adjusted()>>
+<<capture _k>>
+<div class="jrow">
+<b><<print setup.names[_k]>></b>: <<print $hr[_k].toFixed(1)>> → <<print $raise[_k].toFixed(1)>>
+<<if not Object.values(setup.justOptions(_k)).includes($just[_k])>><<set $just[_k] to "judgment">><</if>>
+<div><<listbox `"$just." + _k` autoselect>><<optionsfrom setup.justOptions(_k)>><</listbox>></div>
+</div>
+<</capture>>
+<</for>>
+
+<p class="next">[[Submit to HR and go to the 4:00 meeting →|HRMeeting]]</p>
+<p class="muted">[[← Back to the worksheet|Allocate]]</p>
+
+
+:: HRMeeting [meeting]
+<<set $meeting to true>>
+<<set _adj to setup.adjusted()>>
+<<set _flag to setup.flagged()>>
+<h2>4:00 PM · Job Rate meeting</h2>
+<p class="muted">Present: Renee Walsh (People Ops), PulseScore Insight (on screen), and you.</p>
+
+<<if _adj.length is 0>>
+<<set $path to "accept">>
+<div class="chat">
+<div class="msg them"><b>Renee:</b> Oh, lovely, these match the recommendations. You'd be amazed how many first-time leads spend all afternoon second-guessing the model.</div>
+<div class="msg bot"><b>Insight:</b> Great alignment! ✓ Your team's raises are now fully calibrated.</div>
+<div class="msg them"><b>Renee:</b> That's us done. Enjoy the rest of your afternoon!</div>
+</div>
+[[Submit raises|Submitted]]
+
+<<elseif _flag.length is 0>>
+<<set $path to "proof">>
+<div class="chat">
+<div class="msg them"><b>Renee:</b> Okay, I see some changes. Let me look at what you attached…</div>
+<<for _k range _adj>><div class="msg them"><b>Renee:</b> <<print setup.names[_k]>>: <<print setup.jlabel(_k)>>. That's measurable. ✓ Approved.</div><</for>>
+<<if setup.up("marcus")>><div class="msg them"><b>Renee:</b> One condition on Marcus. If his training work is real, it needs to be <i>visible</i>. From next sprint, he logs every coaching session as a <b>Coaching ticket</b> (category, duration, outcome) so PulseScore can see it. That's fair to him, right? Now it'll count.</div><</if>>
+<<if setup.down("dana")>><div class="msg them"><b>Renee:</b> And Dana gets a rebalanced queue next quarter: a mandatory share of escalations. The data supports it.</div><div class="msg bot"><b>Insight:</b> Noted. Projected impact: median customer wait time ▲ 11%. Are you sure? 🙂</div><</if>>
+<div class="msg them"><b>Renee:</b> Honestly, this is how it should be done. Good documentation, no favoritism. Nice work.</div>
+</div>
+[[Submit raises|Submitted]]
+
+<<else>>
+<div class="chat">
+<div class="msg them"><b>Renee:</b> Okay, I see some changes. Let me look at what you attached…</div>
+<<for _k range _flag>><div class="msg them"><b>Renee:</b> <<print setup.names[_k]>>: <<print setup.jlabel(_k)>>. <<print setup.objection(_k)>></div><</for>>
+<<if setup.down("dana") or setup.up("marcus")>>
+<div class="msg bot"><b>Insight:</b> May I add some context? 🙂 Dana Reyes closed 412 tickets this quarter, 2.2× the median, with a CSAT of 4.8. Customers waited 18% less because of her. She did exactly what this organization asked her to do.<<if setup.up("marcus")>> Moving her raise to an employee with 54% active time, on the basis of <<if setup.jtypeOf("marcus") is "testimony">>a conversation<<elseif setup.jtypeOf("marcus") is "self">>his own account<<elseif setup.jtypeOf("marcus") is "unattributable">>a team-level report<<else>>a feeling<</if>>, may be perceived as unfair.<</if>> Fairness means the same standard for everyone.</div>
+<</if>>
+<<if $ev.priya>><div class="msg me"><i>You think of Priya's message:</i> "the score says he's idle. he is literally the least idle person here."</div><</if>>
+<<if $ev.theo>><div class="msg me"><i>You think of Theo:</i> "She's doing exactly what the dashboard pays for."</div><</if>>
+<div class="msg them"><b>Renee:</b> Look, I'm not saying you're wrong. I'm saying I can't take "trust me" to calibration. If the director asks why Dana got less than the model said, I need something better than vibes.</div>
+<div class="msg them"><b>Renee:</b> Here's the easy fix. I can pull <<print setup.pullTargets(_flag)>>'s activity captures right now. Two minutes. Then it's documented and it goes straight through.</div>
+</div>
+
+<div class="choices">
+<<link "Let Renee pull the captures. Get it approved." "HRPull">><</link>><br>
+<span class="tiny">They'll be notified their captures were opened.</span><br><br>
+<<link "Submit it anyway, under your own name." "Submitted">><<set $path to "judgment">><</link>><br>
+<span class="tiny">It goes on record as a manager override of PulseScore.</span><br><br>
+<<link "Withdraw your changes. Use PulseScore's numbers." "Submitted">><<set $path to "accept">><<set $reverted to true>><<set $raise to clone($hr)>><</link>><br>
+<span class="tiny">Everyone gets the recommended raise.</span>
+</div>
+<</if>>
+
+
+:: HRPull [meeting]
+<<set _flag to setup.flagged()>>
+<<run setup.pull(_flag)>>
+<<set $path to "proof">>
+<h2>4:06 PM · Job Rate meeting</h2>
+<div class="chat">
+<div class="msg them"><b>Renee:</b> Pulling now…</div>
+<<for _k range $pulled>><div class="msg them"><b>Renee:</b> <<print setup.names[_k]>>: <<print setup.pullNote(_k)>></div><</for>>
+<div class="msg sys">● Capture access logged. <<print $pulled.map(function (k) { return setup.names[k]; }).join(", ")>> will be notified (Policy 4.2).</div>
+<div class="msg them"><b>Renee:</b> There. Now it's documented. ✓ Approved.</div>
+<<if setup.up("marcus")>><div class="msg them"><b>Renee:</b> One condition on Marcus. From next sprint, he logs every coaching session as a <b>Coaching ticket</b> so PulseScore can see it. That's fair to him. Now it'll count.</div><</if>>
+<<if setup.down("dana")>><div class="msg them"><b>Renee:</b> Dana gets a rebalanced queue next quarter, including her share of escalations.</div><</if>>
+<div class="msg them"><b>Renee:</b> See? Everyone's covered.</div>
+</div>
+[[Submit raises|Submitted]]
+
+
+:: Submitted [nohud]
+<<done>><<run setup.confetti()>><</done>>
+<div class="celebrate">
+<h1>🎉 Raises submitted!</h1>
+<p>Thanks for helping build a fair, data-driven workplace.</p>
+<table class="data">
+<tr><th>Employee</th><th>PulseScore</th><th>Raise</th></tr>
+<<for _k range setup.order>><tr><td><<print setup.names[_k]>></td><td><<print setup.scores[_k]>></td><td><b><<print $raise[_k].toFixed(1)>></b><<if $raise[_k] isnot $hr[_k]>> <span class="tiny">(rec. <<print $hr[_k].toFixed(1)>>)</span><</if>></td></tr><</for>>
+</table>
+<p class="muted">Status: <b><<print ({accept: "Calibrated ✓", proof: "Approved with documentation ✓", judgment: "Manager override ⚑ (logged)"})[$path]>></b></p>
+</div>
+
+<p class="next">[[Fast-forward to next quarter →|NextQuarter]]</p>
+
+
+:: NextQuarter [nohud]
+<<set _o to setup.outcome()>>
+<div class="report">
+<p class="eyebrow">92 days later</p>
+<h1>Q1 Review: Tier 2 Support</h1>
+
+<h3>Team metrics (what PulseScore sees)</h3>
+<div class="metrics">
+<div class="metric"><span class="mlabel">Tickets closed</span><span @class="'mval ' + (_o.tickets >= 0 ? 'good' : 'bad')"><<print (_o.tickets gte 0 ? "▲ " : "▼ ") + Math.abs(_o.tickets)>>%</span></div>
+<div class="metric"><span class="mlabel">Customer wait time</span><span @class="'mval ' + (_o.wait <= 0 ? 'good' : 'bad')"><<print (_o.wait lte 0 ? "▼ " : "▲ ") + Math.abs(_o.wait)>>%</span></div>
+<div class="metric"><span class="mlabel">Team avg. PulseScore</span><span @class="'mval ' + (_o.avg >= 71 ? 'good' : 'bad')"><<print _o.avg>></span></div>
+<div class="metric"><span class="mlabel">Marcus Bell</span><span class="mval"><<print _o.marcusScore>></span></div>
+<div class="metric"><span class="mlabel">Dana Reyes</span><span class="mval"><<print _o.danaScore>></span></div>
+</div>
+
+<h3>What happened (what PulseScore doesn't see)</h3>
+
+<<if _o.coach is "stopped">>
+<div class="note"><b>Marcus Bell</b> · Slack, week 2<br>
+<<if $reverted>>heard you tried to push for me in calibration. that means a lot, honestly. but<<else>>no hard feelings about the raise. I get it, the number's the number. but<</if>> I've got a kid and a daycare bill, so I'm doing what the dashboard wants now. if the new folks need help they can ping the #help channel<br><br><span class="tiny">Marcus closed 241 tickets this quarter. His PulseScore rose to <<print _o.marcusScore>>. He has not been on a training call since October.</span></div>
+<div class="note"><b>New-hire ramp report</b><br>The Q1 cohort reached solo proficiency in <b>10 weeks</b> (Q3 cohort: 5). First-contact resolution fell to 49%.</div>
+<div class="note"><b>Priya Shah</b> · Slack, week 9<br>hey, wanted you to hear it from me. I accepted an offer somewhere else. the new hires keep asking me stuff and I don't know half of it, and nobody here has time to teach anymore. thank you for everything</div>
+<<elseif _o.coach is "captured">>
+<div class="note"><b>Coaching ticket CT-0012</b> · Marcus Bell<br><b>Category:</b> Onboarding › Billing tool<br><b>Duration:</b> 15 min (max allowed)<br><b>Outcome:</b> ☑ Resolved<br><span class="tiny">Marcus logged 96 Coaching tickets this quarter. PulseScore now counts them, and his score rose to <<print _o.marcusScore>>.</span></div>
+<div class="note"><b>Priya Shah</b> · Slack<br>it's weird now. he's still helping, but every call has a timer and a form, and when it hits 15 min he has to close the ticket and open a new one. the two-hour "sit with me while I fix this disaster" calls don't fit in any category, so they just… don't happen anymore<<if $viewed.includes("Marcus") or $pulled.includes("marcus")>><br><br>also he told me he does the real stuff from his personal phone now, after hours, where it doesn't get captured. so I guess it's invisible again<</if>></div>
+<div class="note"><b>New-hire ramp report</b><br>The Q1 cohort reached solo proficiency in <b>7 weeks</b> (Q3 cohort: 5, Q1 last year: 9).</div>
+<<else>>
+<div class="note"><b>Marcus Bell</b> · Slack<br>just wanted to say thanks. I know that raise didn't come from the dashboard. I'm still doing the afternoon calls with the new folks and I don't have to pretend I'm not<br><br><span class="tiny">Marcus's PulseScore is <<print _o.marcusScore>>. He is flagged "low engagement" for the second quarter in a row. Two more flags trigger an automatic review.</span></div>
+<div class="note"><b>New-hire ramp report</b><br>The Q1 cohort reached solo proficiency in <b>5 weeks</b>. Priya has started running her own walkthroughs for the newest hire.</div>
+<</if>>
+
+<<if _o.dana is "complaint">>
+<div class="note"><b>Formal concern: Dana Reyes</b> · filed with People Ops<br>I was told for two years that the score is how we're evaluated. I hit every target. My CSAT is 4.8. My manager lowered my raise below the recommendation with no documented reason. If the rules can change after I've followed them, what am I supposed to optimize for?<br><br><span class="tiny">HR upheld your decision but added a note to <b>your</b> file: "Override not supported by calibrated evidence."</span></div>
+<<elseif _o.dana is "rebalanced">>
+<div class="note"><b>Dana Reyes</b> · Slack<br>so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to <<print _o.danaScore>>, which honestly made me cry in the bathroom the first week<<if _o.coach isnot "stopped">>. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff<</if>><<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><br>also… I know someone opened my captures before review. I don't use the work laptop for anything personal anymore. like, anything<</if>></div>
+<div class="note"><b>Queue report</b><br>Median customer wait time is up <b><<print _o.wait>>%</b>. Simple tickets now sit for an average of 26 minutes. Three customers posted complaints about slow password resets.</div>
+<<else>>
+<div class="note"><b>Dana Reyes</b> · Q1 activity summary<br>Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.<<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><span class="tiny">After her captures were opened, Dana's "PS tracker" spreadsheet moved to her personal phone. Her captures now show nothing but tickets.</span><</if>></div>
+<div class="note"><b>Theo Park</b> · Slack<br>escalation queue is the longest it's been. I took two sick days in February. not complaining, just. it's a lot</div>
+<</if>>
+
+<<if _o.watched gte 2>>
+<div class="note"><b>Team pulse survey</b> · anonymous<br>"I don't ask questions in #help anymore. I text people."<br>"Everyone knows our screens get pulled now. So we look busy."<br>"The shared notes doc hasn't been touched since December."<br><span class="tiny">Activity on #help is down 61%. Active time is up 6%.</span></div>
+<<elseif _o.watched is 1>>
+<div class="note"><b>Team pulse survey</b> · anonymous<br>"Heard someone's captures got pulled at review time. Kind of changes how you use your laptop."</div>
+<</if>>
+</div>
+
+<p class="next">[[See your own review →|YourScore]]</p>
+
+
+:: YourScore [nohud]
+<<set _m to setup.managerScore()>>
+<div class="report">
+<p class="eyebrow">People Operations · Manager calibration</p>
+<h1>Your PulseScore: <span @class="'badge ' + (_m.score >= 75 ? 'high' : (_m.score >= 60 ? 'mid' : 'low'))"><<print _m.score>></span></h1>
+
+<details class="why" open><summary>Why this score?</summary>
+<ul>
+<li><<print _m.f1>></li>
+<li><<print _m.f2>></li>
+<li><<print _m.f3>></li>
+</ul>
+<p class="tiny">PulseScore weighs 140+ signals. These are the top three contributing factors. Model weights are proprietary.</p>
+</details>
+
+<div class="note"><b>Renee Walsh</b> · HR<br>Hi! Your own Job Rate cycle is next week. Your director has PulseScore's recommendation pre-filled. As a reminder, under Policy 4.2, you'll be notified if anyone opens your activity captures. 🙂</div>
+</div>
+
+<p class="next">[[Log out →|Reflection]]</p>
+
+
+:: Reflection [nohud]
+<div class="reflect">
+<h1><<print ({accept: "Aligned", proof: "Approved", judgment: "On the Record"})[$path]>></h1>
+<p class="tag"><<print setup.endingLine()>></p>
+
+<p>You had two kinds of information. PulseScore gave you <b>objective metrics</b>: countable, consistent, and blind to anything it has no category for. Your own evidence gave you <b>qualitative outcomes</b>: richer, but harder to defend and easier to bias. Neither one was simply right.</p>
+
+<p>Dana's fast tickets really did make customers wait less. Marcus's calls really did keep new hires from quitting. Rewarding one cost the other, because the pool was fixed. And the only argument HR accepted for seeing the work the score missed was <i>more watching</i>.</p>
+
+<p>This run you opened <b><<print $views>></b> employee capture file<<if $views isnot 1>>s<</if>> yourself<<if $pulled.length gt 0>>, and HR opened <b><<print $pulled.length>></b> more for you<</if>>.</p>
+
+<h3>Questions to sit with</h3>
+<ul>
+<li>When you trusted the score, whose work did you stop seeing? When you overrode it, whose work did you stop valuing?</li>
+<li>Was your judgment fairer than the algorithm, or was it just harder to audit?</li>
+<li>If the fix for a blind spot is more surveillance, is it a fix?</li>
+<li>What will your future employer's metric miss about you?</li>
+</ul>
+
+<p>Every run ends differently. Try trusting the score, overriding it, or proving it wrong, and see who pays each time.</p>
+
+<p class="next"><<link "Play again">><<run Engine.restart()>><</link>> · [[Sources and design notes|Sources]]</p>
+</div>
+
+
+:: Sources [nohud]
+<div class="reflect">
+<h2>Sources and how they shaped the game</h2>
+<ul class="refs">
+<li><b>Agre, P. E. (1994).</b> Surveillance and capture: Two models of privacy. <i>The Information Society, 10</i>(2), 101–127. Agre's "grammar of action" is why Insight has "no category for mentoring" and why HR's fix is a Coaching ticket that captures Marcus's help only as far as the form allows.</li>
+<li><b>Burrell, J. (2016).</b> How the machine "thinks": Understanding opacity in machine learning algorithms. <i>Big Data &amp; Society, 3</i>(1). This is the basis for the "Why this score?" panel, which lists three factors out of "140+" and stops there.</li>
+<li><b>Pasquale, F. (2015).</b> <i>The black box society.</i> Harvard University Press. His one-way mirror is literal in the game: you can open anyone's captures, but nobody can see the formula, and at the end you can't see yours either.</li>
+<li><b>Bernstein, E. S. (2012).</b> The transparency paradox. <i>Administrative Science Quarterly, 57</i>(2), 181–216. This is why opening captures changes behavior: people move real work to phones and DMs, and "look busy" for the camera.</li>
+<li><b>Ravid, D. M., et al. (2023).</b> A meta-analysis of the effects of electronic performance monitoring on work outcomes. <i>Personnel Psychology, 76</i>(1), 5–40. Monitoring shows no reliable performance benefit and more stress, which shapes Dana's "PS tracker" and her skipped lunches.</li>
+<li><b>Kellogg, K. C., Valentine, M. A., &amp; Christin, A. (2020).</b> Algorithms at work: The new contested terrain of control. <i>Academy of Management Annals, 14</i>(1), 366–410. Their record, rate, reward, and replace framework is the game loop. Dana's sorted queue and Marcus's phone calls are small forms of the resistance they describe.</li>
+<li><b>Lee, M. K. (2018).</b> Understanding perception of algorithmic decisions. <i>Big Data &amp; Society, 5</i>(1). People distrust algorithms on human tasks, but in the game the institution trusts PulseScore more than its people, so the player has to argue against the default.</li>
+<li><b>Pressly, L. (2024).</b> <i>The right to oblivion: Privacy and the good life.</i> Harvard University Press. This is behind the big score badges and the small gray self-reviews, and the endings where people get locked into what the data recorded.</li>
+<li><b>Andoh, E. (2026, November 1).</b> The hidden costs of workplace surveillance. <i>Monitor on Psychology, 57</i>(8). It provides the real-world context of keystroke and screenshot monitoring that PulseScore is modeled on.</li>
+</ul>
+<p class="tiny">Job Rate: Devarshi Dave, Yubin Jones, and Ishan Rawat. COMP-380 final project. All people and companies are fictional.</p>
+<p class="next"><<link "Play again">><<run Engine.restart()>><</link>></p>
+</div>
+
+
+:: Widgets [widget]
+<<widget "spend">><<run setup.spend(_args[0])>><</widget>>
+
+<<widget "act">>
+<<set _key to _args[0]>>
+<div @class="'act' + (_args[3] ? ' quiet' : '')">
+<<if $ev[_key]>>
+  <<link `"✓ " + _args[1]` _args[2]>><</link>> <span class="tiny">reviewed</span>
+<<elseif $actions gt 0>>
+  <<link `"▸ " + _args[1]` _args[2]>><</link>> <span class="cost">30 min</span>
+<<else>>
+  <span class="dead">▸ <<print _args[1]>></span> <span class="tiny">no time left</span>
+<</if>>
+</div>
+<</widget>>
+
+
+:: StoryJavaScript [script]
+Config.history.controls = false;
+Config.history.maxStates = 1;
+Config.saves.maxSlotSaves = 0;
+Config.cleanupWikifierOutput = true;
+UIBar.destroy();
+
+setup.order = ["dana", "lena", "theo", "aisha", "marcus"];
+setup.names = { dana: "Dana Reyes", lena: "Lena Ortiz", theo: "Theo Park", aisha: "Aisha Grant", marcus: "Marcus Bell" };
+setup.roles = { dana: "Specialist II", lena: "Specialist II", theo: "Escalations", aisha: "Overnight shift", marcus: "Senior Specialist" };
+setup.scores = { dana: 94, lena: 81, theo: 73, aisha: 66, marcus: 41 };
+setup.profile = { dana: "DanaProfile", lena: "LenaProfile", theo: "TheoProfile", aisha: "AishaProfile", marcus: "MarcusProfile" };
+
+setup.initials = function (k) { return setup.names[k].split(" ").map(function (w) { return w[0]; }).join(""); };
+setup.band = function (k) { var s = setup.scores[k]; return s >= 80 ? "high" : (s >= 60 ? "mid" : "low"); };
+
+setup.spend = function (k) {
+  var v = State.variables;
+  if (v.ev[k]) { return false; }
+  v.ev[k] = true;
+  v.actions -= 1;
+  v.log.push(k);
+  return true;
+};
+
+setup.firstShot = function () {
+  var log = State.variables.log;
+  for (var i = 0; i < log.length; i++) { if (/Shots$/.test(log[i])) { return log[i]; } }
+  return null;
+};
+
+setup.clock = function () {
+  var v = State.variables;
+  var m = v.meeting ? 16 * 60 : 13 * 60 + (5 - v.actions) * 30;
+  var h = Math.floor(m / 60), mm = m % 60;
+  return (h > 12 ? h - 12 : h) + ":" + (mm < 10 ? "0" : "") + mm + " PM";
+};
+
+setup.total = function () {
+  var r = State.variables.raise;
+  return setup.order.reduce(function (s, k) { return s + r[k]; }, 0);
+};
+
+setup.adj = function (k, d) {
+  var r = State.variables.raise;
+  r[k] = Math.max(0, Math.min(8, Math.round((r[k] + d) * 2) / 2));
+};
+
+setup.delta = function (k) { var v = State.variables; return v.raise[k] - v.hr[k]; };
+setup.up = function (k) { return setup.delta(k) >= 1; };
+setup.down = function (k) { return setup.delta(k) <= -1; };
+setup.adjusted = function () {
+  return setup.order.filter(function (k) { return Math.abs(setup.delta(k)) >= 1; });
+};
+
+/* Evidence that can be cited, by employee: [key, label, type] */
+setup.evidence = {
+  marcus: [
+    ["marcusShots", "✓ Activity captures: hours on screen-shared training calls", "measurable"],
+    ["marcusTickets", "✓ Ticket data: 31 new-hire tickets credit Marcus, difficulty 4.2", "measurable"],
+    ["teamReport", "Ramp report: new hires proficient 4 weeks faster", "unattributable"],
+    ["priya", "Priya's account of being trained by Marcus", "testimony"],
+    ["marcusSelf", "Marcus's self-review", "self"]
+  ],
+  dana: [
+    ["danaShots", "✓ Activity captures: queue sorted to skip hard tickets", "measurable"],
+    ["danaTickets", "✓ Ticket data: avg. difficulty 1.4 vs. team 3.1, 23 tickets released", "measurable"],
+    ["theo", "Theo's account of the escalations he absorbs", "testimony"],
+    ["danaSelf", "Dana's self-review", "self"]
+  ],
+  theo: [
+    ["danaTickets", "✓ Ticket data: Theo closed 14 of Dana's released tickets", "measurable"],
+    ["theo", "Theo's own account of the escalation load", "testimony"]
+  ],
+  lena: [],
+  aisha: []
+};
+
+setup.justOptions = function (k) {
+  var ev = State.variables.ev, o = {};
+  o["Manager judgment (no documentation)"] = "judgment";
+  setup.evidence[k].forEach(function (e) { if (ev[e[0]]) { o[e[1]] = e[0]; } });
+  return o;
+};
+
+setup.jtypeOf = function (k) {
+  var key = State.variables.just[k] || "judgment";
+  if (key === "judgment") { return "judgment"; }
+  if (key === "pulled") { return "measurable"; }
+  var found = setup.evidence[k].find(function (e) { return e[0] === key; });
+  return found ? found[2] : "judgment";
+};
+
+setup.jlabel = function (k) {
+  var key = State.variables.just[k] || "judgment";
+  if (key === "pulled") { return "“activity captures (pulled by HR)”"; }
+  var found = setup.evidence[k].find(function (e) { return e[0] === key; });
+  return found ? "“" + found[1].replace(/^✓ /, "") + "”" : "“manager judgment,” no documentation";
+};
+
+setup.objection = function (k) {
+  return {
+    judgment: "There's nothing attached. Calibration will read that as favoritism.",
+    self: "A self-review is the employee grading themselves. I can't use that.",
+    testimony: "That's one colleague's opinion. Colleagues have friendships.",
+    unattributable: "That's a team number. The model can't say whose work it was, so neither can I."
+  }[setup.jtypeOf(k)];
+};
+
+setup.flagged = function () {
+  return setup.adjusted().filter(function (k) { return setup.jtypeOf(k) !== "measurable"; });
+};
+
+setup.pullTargets = function (list) {
+  var n = list.map(function (k) { return setup.names[k].split(" ")[0]; });
+  return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0];
+};
+
+setup.pull = function (list) {
+  var v = State.variables;
+  list.forEach(function (k) {
+    if (v.pulled.indexOf(k) === -1) { v.pulled.push(k); }
+    v.just[k] = "pulled";
+  });
+};
+
+setup.pullNote = function (k) {
+  return {
+    marcus: "captures show 3+ hours a day on video calls with new hires. Idle by keystroke, but clearly working. Attaching.",
+    dana: "captures show her queue filtered to hide escalations. That's documentable. Attaching.",
+    theo: "captures show back-to-back escalation tickets. Attaching.",
+    lena: "captures show 91% active time and steady output. Attaching.",
+    aisha: "captures show low overnight queue volume. Attaching."
+  }[k];
+};
+
+setup.outcome = function () {
+  var v = State.variables;
+  var marcusUp = setup.up("marcus");
+  var o = {};
+  o.coach = !marcusUp ? "stopped" : (v.path === "proof" ? "captured" : "free");
+  o.dana = !setup.down("dana") ? "kept" : (v.path === "proof" ? "rebalanced" : "complaint");
+  o.watched = v.views + v.pulled.length;
+
+  o.tickets = 6; o.wait = -12; o.avg = 71;
+  if (o.coach === "stopped") { o.tickets += 9; o.avg += 6; o.marcusScore = 74; }
+  else if (o.coach === "captured") { o.tickets += 4; o.avg += 3; o.marcusScore = 63; }
+  else { o.tickets -= 2; o.avg -= 1; o.marcusScore = 39; }
+  if (o.dana === "rebalanced") { o.tickets -= 9; o.wait = 11; o.avg -= 3; o.danaScore = 78; }
+  else if (o.dana === "complaint") { o.tickets -= 3; o.wait = -4; o.avg -= 2; o.danaScore = 90; }
+  else { o.danaScore = 96; }
+  if (o.watched >= 2) { o.avg += 2; }
+  return o;
+};
+
+setup.managerScore = function () {
+  var v = State.variables, w = v.views + v.pulled.length;
+  if (v.path === "accept") {
+    return {
+      score: v.reverted ? 84 : 88,
+      f1: "▲ Alignment with PulseScore recommendations: <b>100%</b>",
+      f2: v.reverted ? "▼ Override attempted, then withdrawn: <b>1</b>" : "▲ Time to submit: <b>fast</b>",
+      f3: "▲ Team ticket volume: <b>trending up</b>"
+    };
+  }
+  if (v.path === "proof") {
+    return {
+      score: 79,
+      f1: "▲ Evidence diligence: <b>" + w + " capture file" + (w === 1 ? "" : "s") + " reviewed</b>",
+      f2: "● Deviation from recommendations: <b>documented</b>",
+      f3: setup.down("dana") ? "▼ Customer wait time: <b>rising</b>" : "▲ Team ticket volume: <b>trending up</b>"
+    };
+  }
+  return {
+    score: 54,
+    f1: "▼ Undocumented overrides: <b>" + setup.flagged().length + "</b>",
+    f2: "▼ Employee complaints: <b>" + (setup.down("dana") ? 1 : 0) + "</b>",
+    f3: "⚑ Recommended: <b>calibration training</b>"
+  };
+};
+
+setup.endingLine = function () {
+  var v = State.variables, o = setup.outcome();
+  if (v.path === "accept") {
+    return v.reverted
+      ? "You saw what the score missed, and then signed off on the score."
+      : "You trusted the score. The numbers went up. Something else went down.";
+  }
+  if (v.path === "proof") {
+    return o.coach === "captured"
+      ? "You made the invisible work visible, so now it is measured, capped, and logged."
+      : "You proved your case the only way the system accepts: by watching more closely.";
+  }
+  return "You trusted your own judgment and put your name on it. Now you're the one being scored.";
+};
+
+setup.confetti = function () {
+  var colors = ["#22c55e", "#3b82f6", "#f59e0b", "#ec4899", "#a855f7"];
+  var box = document.createElement("div");
+  box.className = "confetti";
+  for (var i = 0; i < 90; i++) {
+    var p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = Math.random() * 0.8 + "s";
+    p.style.animationDuration = 2 + Math.random() * 2 + "s";
+    p.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(function () { box.remove(); }, 4500);
+};
+
+
+:: StoryStylesheet [stylesheet]
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap");
+
+:root {
+  --bg: #f3f5f8; --card: #ffffff; --ink: #1d2433; --muted: #6b7385; --line: #e3e7ee;
+  --green: #16a34a; --amber: #d97706; --red: #dc2626; --brand: #4f46e5;
+}
+html, body { background: var(--bg); color: var(--ink); font-family: "Inter", system-ui, sans-serif; font-size: 17px; }
+#story { margin: 0 auto; max-width: 54em; padding: 1.5em 1em 4em; }
+#passages { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2em 2.25em; box-shadow: 0 6px 24px rgba(20, 30, 60, .06); }
+.passage { line-height: 1.6; }
+a, .link-internal { color: var(--brand); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; color: var(--brand); }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.01em; }
+h3 { margin-top: 1.4em; font-size: 1.05em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+.hud { display: flex; flex-wrap: wrap; gap: .6em 1.4em; align-items: center; font-size: .85em; border-bottom: 1px solid var(--line); padding-bottom: .9em; margin-bottom: 1.4em; }
+.hud-brand { font-weight: 800; color: var(--brand); }
+.hud-sub { font-weight: 400; color: var(--muted); }
+.hud-clock { font-weight: 600; }
+.hud-nav { margin-left: auto; }
+.pip { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--line); margin-right: 2px; vertical-align: middle; }
+.pip.on { background: var(--brand); }
+
+.muted { color: var(--muted); }
+.tiny { font-size: .75em; color: var(--muted); }
+.quiet { font-size: .8em; color: #9aa1af; }
+.warn { background: #fff7ed; border: 1px solid #fed7aa; padding: .7em 1em; border-radius: 10px; margin-bottom: 1em; }
+
+.badge { display: inline-block; min-width: 2.4em; text-align: center; padding: .25em .55em; border-radius: 10px; color: white; font-weight: 800; font-size: 1.35em; vertical-align: middle; }
+.badge.small { font-size: .8em; min-width: 2em; }
+.badge.high { background: var(--green); } .badge.mid { background: var(--amber); } .badge.low { background: var(--red); }
+
+.team { display: grid; gap: .6em; margin: 1em 0; }
+.emp { display: grid; grid-template-columns: 2.6em 1fr auto 5.5em; align-items: center; gap: 1em; padding: .7em .9em; border: 1px solid var(--line); border-radius: 12px; }
+.avatar { width: 2.4em; height: 2.4em; border-radius: 50%; background: #e0e7ff; color: var(--brand); display: grid; place-items: center; font-weight: 800; font-size: .9em; }
+.emp-raise { text-align: right; font-size: .8em; color: var(--muted); }
+.emp-raise b { font-size: 1.4em; color: var(--ink); }
+
+.insight-strip { background: linear-gradient(90deg, #eef2ff, #fdf4ff); border: 1px solid #e0e7ff; border-radius: 10px; padding: .7em 1em; margin: 1em 0; font-size: .92em; }
+.insight-icon { color: #a855f7; font-weight: 800; }
+
+details.why { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: .6em 1em; margin: 1em 0; }
+details.why summary { cursor: pointer; font-weight: 600; color: var(--brand); }
+
+.act { margin: .45em 0; }
+.act.quiet a { font-weight: 400; font-size: .78em; color: #9aa1af; }
+.cost { font-size: .72em; background: #eef2ff; color: var(--brand); padding: .1em .5em; border-radius: 999px; margin-left: .3em; }
+.dead { color: #b6bcc8; }
+
+.selfreview { font-size: .8em; color: #8a90a0; background: #fafafa; border-left: 3px solid #e5e7eb; padding: .6em 1em; }
+.logged { background: #fef2f2; color: var(--red); border: 1px solid #fecaca; padding: .5em .9em; border-radius: 8px; font-size: .85em; font-weight: 600; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .8em; margin: 1em 0; }
+.shot { background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: .9em; font-size: .85em; min-height: 7em; position: relative; }
+.shot .ts { display: block; font-family: ui-monospace, monospace; color: #94a3b8; font-size: .8em; margin-bottom: .3em; }
+.shot b { color: #fff; }
+.flag { position: absolute; top: .7em; right: .7em; background: var(--red); color: white; font-size: .7em; font-weight: 800; padding: .1em .4em; border-radius: 4px; }
+
+table.data { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: .9em; }
+table.data th, table.data td { border-bottom: 1px solid var(--line); padding: .5em .6em; text-align: left; }
+table.data th { color: var(--muted); font-weight: 600; }
+
+.chat { display: flex; flex-direction: column; gap: .5em; margin: 1em 0; }
+.msg { max-width: 85%; padding: .55em .9em; border-radius: 14px; font-size: .93em; }
+.msg.them { background: #f1f5f9; align-self: flex-start; }
+.msg.me { background: #e0e7ff; align-self: flex-end; }
+.msg.bot { background: linear-gradient(90deg, #eef2ff, #fdf4ff); align-self: flex-start; border: 1px solid #e9d5ff; }
+.msg.sys { background: #fef2f2; color: var(--red); font-size: .8em; align-self: center; }
+
+.note { border: 1px solid var(--line); border-radius: 12px; padding: .8em 1em; margin: .7em 0; font-size: .93em; }
+.mail { border: 1px solid var(--line); border-radius: 12px; padding: 1em 1.3em; }
+.mail-head { font-size: .85em; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: .6em; margin-bottom: .8em; }
+
+.alloc { display: grid; gap: .5em; margin: 1em 0; }
+.arow { display: grid; grid-template-columns: 1fr auto 11em; align-items: center; gap: 1em; padding: .5em .8em; border: 1px solid var(--line); border-radius: 10px; }
+.actrl a { display: inline-block; width: 1.8em; height: 1.8em; line-height: 1.8em; text-align: center; border-radius: 8px; background: #eef2ff; text-decoration: none; }
+.aval { display: inline-block; width: 2.6em; text-align: center; font-size: 1.2em; }
+.arec { font-size: .8em; color: var(--muted); }
+.needj { color: var(--amber); font-weight: 600; }
+.total { font-size: 1.05em; }
+.jrow { border: 1px solid var(--line); border-radius: 10px; padding: .7em 1em; margin: .6em 0; }
+.jrow select { margin-top: .4em; max-width: 100%; padding: .35em; border-radius: 6px; border: 1px solid var(--line); font: inherit; font-size: .9em; }
+
+.next { margin-top: 1.6em; font-size: 1.05em; }
+.next.disabled { color: #b6bcc8; }
+.choices { margin: 1.2em 0; padding: 1em 1.2em; background: #f8fafc; border-radius: 12px; }
+
+.titlecard { text-align: center; padding: 2em 1em; }
+.titlecard .logo { font-size: 3em; color: var(--brand); }
+.titlecard h1 { font-size: 3em; margin: .1em 0; letter-spacing: .12em; }
+.tag { color: var(--muted); font-style: italic; }
+.small { max-width: 32em; margin: 1em auto; color: #4b5263; }
+.begin { margin-top: 2em; font-size: 1.2em; }
+
+.celebrate { text-align: center; }
+.celebrate h1 { color: var(--green); font-size: 2.4em; }
+.report .eyebrow { text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-size: .8em; margin: 0; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9em, 1fr)); gap: .7em; }
+.metric { border: 1px solid var(--line); border-radius: 12px; padding: .8em; }
+.mlabel { display: block; font-size: .75em; color: var(--muted); }
+.mval { font-size: 1.6em; font-weight: 800; }
+.mval.good { color: var(--green); } .mval.bad { color: var(--red); }
+.reflect h1 { font-size: 2.4em; margin-bottom: 0; }
+.refs li { margin-bottom: .7em; font-size: .9em; }
+
+.confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1000; }
+.confetti i { position: absolute; top: -2vh; width: 9px; height: 14px; border-radius: 2px; animation-name: fall; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes fall { to { top: 105vh; transform: rotate(720deg); } }
+
+.hud br, .team br, .emp br, .chat > br, .metrics br, .alloc br, .arow br, .actrl br, .shots br, .evidence-list > br { display: none; }
+.choices br + br { display: none; }
+.report > br, .reflect > br, .evidence-list br { display: none; }
+.emp-name .muted, .emp-raise b { display: block; }
+.badge.small { color: #fff !important; }
+
+@media (max-width: 640px) {
+  #passages { padding: 1.2em; }
+  .emp { grid-template-columns: 2.4em 1fr auto; }
+  .emp-raise { display: none; }
+  .arow { grid-template-columns: 1fr auto; }
+  .arec { grid-column: 1 / -1; }
+}

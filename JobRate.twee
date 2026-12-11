@@ -372,7 +372,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <div class="msg me">You're not in trouble. How do you decide which tickets to take?</div>
 <div class="msg them"><b>Dana:</b> honestly? I sort by how long they'll take. if I can close it in 5 minutes, I grab it</div>
 <div class="msg them"><b>Dana:</b> I know that sounds bad. but nobody ever told me to do it differently. the dashboard shows tickets closed, so I close tickets</div>
-<div class="msg them"><b>Dana:</b> the hard ones take like an hour and your score tanks for the whole day. I tried once in March and dropped to 84. I panicked</div>
+<div class="msg them"><b>Dana:</b> the hard ones take like an hour and your score tanks for the whole day. I tried once back in April and dropped to 84. I panicked</div>
 <<elseif $danaQ is "okay">>
 <div class="msg me">Your numbers are amazing. Are you doing okay, though?</div>
 <div class="msg them"><b>Dana:</b> …yeah! I mean. yeah</div>
@@ -597,9 +597,14 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<if _adj.length is 0>>
 <<set $path to "accept">>
 <div class="chat">
+<<if setup.order.some(function (k) { return setup.delta(k) !== 0; })>>
+<div class="msg them"><b>Renee:</b> Okay, a couple of small tweaks, but nothing over 1 point, so no paperwork needed. Easy.</div>
+<div class="msg bot"><b>Insight:</b> Close alignment! ✓ Your team's raises are within normal range of the model.</div>
+<<else>>
 <div class="msg them"><b>Renee:</b> Oh, lovely, these match the recommendations. You'd be amazed how many first-time leads spend all afternoon second-guessing the model.</div>
 <div class="msg bot"><b>Insight:</b> Great alignment! ✓ Your team's raises match the model.</div>
-<div class="msg them"><b>Renee:</b> Oh, one more thing. Marcus has been flagged for low engagement two quarters running. Insight recommends a Performance Improvement Plan. Want me to start one? It's just paperwork, honestly. It helps him "re-focus."</div>
+<</if>>
+<div class="msg them"><b>Renee:</b> Oh, one more thing. Marcus got flagged for low engagement this quarter. Insight recommends a Performance Improvement Plan. Want me to start one? It's just paperwork, honestly. It helps him "re-focus."</div>
 </div>
 <div class="choices">
 <<link "Yes, start the improvement plan" "Submitted">><<set $pip to true>><</link>><br>
@@ -719,11 +724,11 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<if _o.dana is "complaint">>
 <div class="note"><b>Formal concern: Dana Reyes</b> · filed with People Ops<br>I was told for two years that the score is how we're evaluated. I hit every target. My CSAT is 4.8. My manager lowered my raise below the recommendation with no documented reason. If the rules can change after I've followed them, what am I supposed to optimize for?<br><br><span class="tiny">HR upheld your decision but added a note to <b>your</b> file: "Override not supported by calibrated evidence."</span></div>
 <<elseif _o.dana is "rebalanced">>
-<div class="note"><b>Dana Reyes</b> · Slack<br>so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to <<print _o.danaScore>>, which honestly made me cry in the bathroom the first week<<if _o.coach isnot "stopped">>. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff<</if>><<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><br>also… I know someone opened my captures before review. I don't use the work laptop for anything personal anymore. like, anything<</if>></div>
+<div class="note"><b>Dana Reyes</b> · Slack<br>so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to <<print _o.danaScore>>, which honestly made me cry in the bathroom the first week<<if _o.coach isnot "stopped">>. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff<</if>><<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><br>also… I know someone opened my screenshots before review. I don't use the work laptop for anything personal anymore. like, anything<</if>></div>
 <div class="note"><b>Queue report</b><br>Median customer wait time is up <b><<print _o.wait>>%</b>. Simple tickets now sit for an average of 26 minutes. Three customers posted complaints about slow password resets.</div>
 <<else>>
 <div class="note"><b>Dana Reyes</b> · Q1 activity summary<br>Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.<<if $viewed.includes("Dana") or $pulled.includes("dana")>><br><span class="tiny">After her screenshots were opened, Dana's "PS tracker" spreadsheet moved to her personal phone. Her screenshots now show nothing but tickets.</span><</if>></div>
-<div class="note"><b>Theo Park</b> · Slack<br>escalation queue is the longest it's been. I took two sick days in February. not complaining, just. it's a lot</div>
+<div class="note"><b>Theo Park</b> · Slack<br>escalation queue is the longest it's been. I took two sick days in January. not complaining, just. it's a lot</div>
 <</if>>
 
 <<if _o.watched gte 2>>

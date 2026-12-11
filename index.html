@@ -760,7 +760,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 &lt;div class=&quot;msg me&quot;&gt;You're not in trouble. How do you decide which tickets to take?&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; honestly? I sort by how long they'll take. if I can close it in 5 minutes, I grab it&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; I know that sounds bad. but nobody ever told me to do it differently. the dashboard shows tickets closed, so I close tickets&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; the hard ones take like an hour and your score tanks for the whole day. I tried once in March and dropped to 84. I panicked&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; the hard ones take like an hour and your score tanks for the whole day. I tried once back in April and dropped to 84. I panicked&lt;/div&gt;
 &lt;&lt;elseif $danaQ is &quot;okay&quot;&gt;&gt;
 &lt;div class=&quot;msg me&quot;&gt;Your numbers are amazing. Are you doing okay, though?&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Dana:&lt;/b&gt; …yeah! I mean. yeah&lt;/div&gt;
@@ -949,9 +949,14 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 &lt;&lt;if _adj.length is 0&gt;&gt;
 &lt;&lt;set $path to &quot;accept&quot;&gt;&gt;
 &lt;div class=&quot;chat&quot;&gt;
+&lt;&lt;if setup.order.some(function (k) { return setup.delta(k) !== 0; })&gt;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Okay, a couple of small tweaks, but nothing over 1 point, so no paperwork needed. Easy.&lt;/div&gt;
+&lt;div class=&quot;msg bot&quot;&gt;&lt;b&gt;Insight:&lt;/b&gt; Close alignment! ✓ Your team's raises are within normal range of the model.&lt;/div&gt;
+&lt;&lt;else&gt;&gt;
 &lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Oh, lovely, these match the recommendations. You'd be amazed how many first-time leads spend all afternoon second-guessing the model.&lt;/div&gt;
 &lt;div class=&quot;msg bot&quot;&gt;&lt;b&gt;Insight:&lt;/b&gt; Great alignment! ✓ Your team's raises match the model.&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Oh, one more thing. Marcus has been flagged for low engagement two quarters running. Insight recommends a Performance Improvement Plan. Want me to start one? It's just paperwork, honestly. It helps him &quot;re-focus.&quot;&lt;/div&gt;
+&lt;&lt;/if&gt;&gt;
+&lt;div class=&quot;msg them&quot;&gt;&lt;b&gt;Renee:&lt;/b&gt; Oh, one more thing. Marcus got flagged for low engagement this quarter. Insight recommends a Performance Improvement Plan. Want me to start one? It's just paperwork, honestly. It helps him &quot;re-focus.&quot;&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;choices&quot;&gt;
 &lt;&lt;link &quot;Yes, start the improvement plan&quot; &quot;Submitted&quot;&gt;&gt;&lt;&lt;set $pip to true&gt;&gt;&lt;&lt;/link&gt;&gt;&lt;br&gt;
@@ -1059,11 +1064,11 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 &lt;&lt;if _o.dana is &quot;complaint&quot;&gt;&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;Formal concern: Dana Reyes&lt;/b&gt; · filed with People Ops&lt;br&gt;I was told for two years that the score is how we're evaluated. I hit every target. My CSAT is 4.8. My manager lowered my raise below the recommendation with no documented reason. If the rules can change after I've followed them, what am I supposed to optimize for?&lt;br&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;HR upheld your decision but added a note to &lt;b&gt;your&lt;/b&gt; file: &quot;Override not supported by calibrated evidence.&quot;&lt;/span&gt;&lt;/div&gt;
 &lt;&lt;elseif _o.dana is &quot;rebalanced&quot;&gt;&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Slack&lt;br&gt;so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to &lt;&lt;print _o.danaScore&gt;&gt;, which honestly made me cry in the bathroom the first week&lt;&lt;if _o.coach isnot &quot;stopped&quot;&gt;&gt;. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff&lt;&lt;/if&gt;&gt;&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;br&gt;also… I know someone opened my captures before review. I don't use the work laptop for anything personal anymore. like, anything&lt;&lt;/if&gt;&gt;&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Slack&lt;br&gt;so I've been doing escalations. they're HARD. my handle time is terrible and my score dropped to &lt;&lt;print _o.danaScore&gt;&gt;, which honestly made me cry in the bathroom the first week&lt;&lt;if _o.coach isnot &quot;stopped&quot;&gt;&gt;. Marcus has been sitting in on a couple of my calls though. I'm actually learning stuff&lt;&lt;/if&gt;&gt;&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;br&gt;also… I know someone opened my screenshots before review. I don't use the work laptop for anything personal anymore. like, anything&lt;&lt;/if&gt;&gt;&lt;/div&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;Queue report&lt;/b&gt;&lt;br&gt;Median customer wait time is up &lt;b&gt;&lt;&lt;print _o.wait&gt;&gt;%&lt;/b&gt;. Simple tickets now sit for an average of 26 minutes. Three customers posted complaints about slow password resets.&lt;/div&gt;
 &lt;&lt;else&gt;&gt;
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;Dana Reyes&lt;/b&gt; · Q1 activity summary&lt;br&gt;Tickets closed: 431. Active time: 99%. Lunch breaks logged: 4 out of 61 workdays.&lt;&lt;if $viewed.includes(&quot;Dana&quot;) or $pulled.includes(&quot;dana&quot;)&gt;&gt;&lt;br&gt;&lt;span class=&quot;tiny&quot;&gt;After her screenshots were opened, Dana's &quot;PS tracker&quot; spreadsheet moved to her personal phone. Her screenshots now show nothing but tickets.&lt;/span&gt;&lt;&lt;/if&gt;&gt;&lt;/div&gt;
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Theo Park&lt;/b&gt; · Slack&lt;br&gt;escalation queue is the longest it's been. I took two sick days in February. not complaining, just. it's a lot&lt;/div&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Theo Park&lt;/b&gt; · Slack&lt;br&gt;escalation queue is the longest it's been. I took two sick days in January. not complaining, just. it's a lot&lt;/div&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if _o.watched gte 2&gt;&gt;

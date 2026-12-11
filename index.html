@@ -226,7 +226,15 @@ table.data th { color: var(--muted); font-weight: 600; }
   .emp-raise { display: none; }
   .arow { grid-template-columns: 1fr auto; }
   .arec { grid-column: 1 / -1; }
-}</style><script role="script" id="twine-user-script" type="text/twine-javascript">Config.history.controls = false;
+}</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* Evidence screens spend an action after the header is drawn, so redraw the HUD once the passage is on screen. */
+$(document).on(':passagedisplay', function () {
+  var $hud = $('#passages .hud');
+  if ($hud.length) {
+    var $fresh = $('<div>').wiki(Story.get('PassageHeader').text).find('.hud');
+    if ($fresh.length) { $hud.replaceWith($fresh); }
+  }
+});
+Config.history.controls = false;
 Config.history.maxStates = 1;
 Config.saves.maxSlotSaves = 0;
 Config.cleanupWikifierOutput = true;
@@ -688,7 +696,7 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 &lt;div class=&quot;msg them&quot;&gt;honest answer?&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;the easy stuff is gone before I log in. what's left is the angry enterprise customer whose refund broke three systems. that's my morning&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;Dana's not doing anything wrong, to be clear. she's doing exactly what the dashboard pays for. I'd probably do the same if I were 2 years in and scared&lt;/div&gt;
-&lt;div class=&quot;msg them&quot;&gt;I'm doing what the customer needs and it costs me points. Marcus is doing what the *team* needs and it costs him way more&lt;/div&gt;
+&lt;div class=&quot;msg them&quot;&gt;I'm doing what the customer needs and it costs me points. Marcus is doing what the &lt;i&gt;team&lt;/i&gt; needs and it costs him way more&lt;/div&gt;
 &lt;div class=&quot;msg them&quot;&gt;anyway. you asked&lt;/div&gt;
 &lt;/div&gt;
 &lt;p class=&quot;tiny&quot;&gt;You can cite this, but HR will see it as just someone's opinion.&lt;/p&gt;
@@ -884,7 +892,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 &lt;div class=&quot;note&quot;&gt;&lt;b&gt;PulseScore Insight&lt;/b&gt;&lt;br&gt;Your team's raise recommendations are ready ✓ 4 of 5 employees are trending at or above expectations. 1 employee (Marcus Bell) is flagged for low engagement.&lt;/div&gt;
 
-&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Congrats + your first Job Rate cycle (due 4:00 PM today). [[Re-read|Welcome]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="28" name="Allocate" tags="" position="975,350" size="100,100">&lt;h2&gt;Raise worksheet&lt;/h2&gt;
+&lt;div class=&quot;note&quot;&gt;&lt;b&gt;Renee Walsh&lt;/b&gt; · HR&lt;br&gt;Congrats!! + your first raise cycle (due 4:00 today). [[Re-read|Welcome]]&lt;/div&gt;</tw-passagedata><tw-passagedata pid="28" name="Allocate" tags="" position="975,350" size="100,100">&lt;h2&gt;Raise worksheet&lt;/h2&gt;
 &lt;&lt;set _total to setup.total()&gt;&gt;
 &lt;div class=&quot;tip&quot;&gt;Use − and + to move raises in 0.5 steps. Everything has to add up to exactly &lt;b&gt;15.0&lt;/b&gt;. If you change someone by 1.0 or more, you'll have to give HR a reason on the next screen.&lt;/div&gt;
 

@@ -287,7 +287,7 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 <div class="msg them">honest answer?</div>
 <div class="msg them">the easy stuff is gone before I log in. what's left is the angry enterprise customer whose refund broke three systems. that's my morning</div>
 <div class="msg them">Dana's not doing anything wrong, to be clear. she's doing exactly what the dashboard pays for. I'd probably do the same if I were 2 years in and scared</div>
-<div class="msg them">I'm doing what the customer needs and it costs me points. Marcus is doing what the *team* needs and it costs him way more</div>
+<div class="msg them">I'm doing what the customer needs and it costs me points. Marcus is doing what the <i>team</i> needs and it costs him way more</div>
 <div class="msg them">anyway. you asked</div>
 </div>
 <p class="tiny">You can cite this, but HR will see it as just someone's opinion.</p>
@@ -528,7 +528,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 <div class="note"><b>PulseScore Insight</b><br>Your team's raise recommendations are ready ✓ 4 of 5 employees are trending at or above expectations. 1 employee (Marcus Bell) is flagged for low engagement.</div>
 
-<div class="note"><b>Renee Walsh</b> · HR<br>Congrats + your first Job Rate cycle (due 4:00 PM today). [[Re-read|Welcome]]</div>
+<div class="note"><b>Renee Walsh</b> · HR<br>Congrats!! + your first raise cycle (due 4:00 today). [[Re-read|Welcome]]</div>
 
 
 :: Allocate
@@ -819,6 +819,14 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 
 :: StoryJavaScript [script]
+/* Evidence screens spend an action after the header is drawn, so redraw the HUD once the passage is on screen. */
+$(document).on(':passagedisplay', function () {
+  var $hud = $('#passages .hud');
+  if ($hud.length) {
+    var $fresh = $('<div>').wiki(Story.get('PassageHeader').text).find('.hud');
+    if ($fresh.length) { $hud.replaceWith($fresh); }
+  }
+});
 Config.history.controls = false;
 Config.history.maxStates = 1;
 Config.saves.maxSlotSaves = 0;

@@ -59,13 +59,13 @@ Job Rate
 
 :: Start [nohud title]
 <div class="titlecard">
-<div class="logo">◉</div>
+<div class="art art-title" data-art="title"></div>
 <h1>JOB RATE</h1>
 <p class="tag">who decides what counts as work?</p>
 
-<p class="small">You just got promoted to team lead of a small remote customer support team. Today is raise day. A program called PulseScore has already decided how much of a raise everyone should get. Your job is to either sign off on it or change it before the 4:00 meeting.</p>
+<p class="small">You just got promoted to team lead for a small remote support team, and your first real job is today: raises. The company's software, PulseScore, already filled in what everyone should get. You can sign off on it or change it, but you have to decide before your 4:00 meeting with HR.</p>
 
-<p class="small">It takes about 15 minutes to play, and different choices lead to different endings.</p>
+<p class="small">A playthrough takes around 15 minutes, and what you do changes how it ends.</p>
 
 <p class="begin">[[How to play →|HowToPlay]]</p>
 <p class="small">[[Skip and start|Welcome]]</p>
@@ -92,7 +92,7 @@ Job Rate
 <li><b>Hard data</b> means screenshots and ticket numbers. HR approves these. Opinions and self-reviews usually get pushed back on.</li>
 </ul>
 
-<p class="muted">There's no "right" answer. Every option helps someone and costs someone else.</p>
+<p class="muted">Heads up: we didn't build in a "right" answer. Whatever you pick, somebody on the team ends up paying for it.</p>
 
 <p class="begin">[[Start the game →|Welcome]]</p>
 </div>
@@ -100,6 +100,7 @@ Job Rate
 
 :: Welcome
 <div class="mail">
+<div class="art art-mail" data-art="mail"></div>
 <div class="mail-head"><b>From:</b> Renee Walsh, People Operations<br><b>To:</b> You<br><b>Subject:</b> Congrats!! + your first raise cycle (due 4:00 today)</div>
 
 Hi, and congrats on the promotion!
@@ -131,7 +132,7 @@ Renee
 <div class="team">
 <<for _k range setup.order>>
 <div class="emp">
-  <span class="avatar"><<print setup.initials(_k)>></span>
+  <span class="avatar pt" @data-pt="_k"></span>
   <span class="emp-name"><<link `setup.names[_k]` `setup.profile[_k]`>><</link>><br><span class="muted"><<print setup.roles[_k]>></span></span>
   <span @class="'badge ' + setup.band(_k)"><<print setup.scores[_k]>></span>
   <span class="emp-raise">Raise<br><b><<print $hr[_k].toFixed(1)>></b></span>
@@ -150,7 +151,7 @@ Renee
 
 
 :: DanaProfile
-<h2>Dana Reyes <span class="badge high">94</span></h2>
+<h2><span class="pt pt-h" data-pt="dana"></span> Dana Reyes <span class="badge high">94</span></h2>
 <p class="muted">Support Specialist II · 2 years · Top 2% company-wide</p>
 
 <details class="why"><summary>Why this score?</summary>
@@ -174,7 +175,7 @@ Renee
 
 
 :: MarcusProfile
-<h2>Marcus Bell <span class="badge low">41</span></h2>
+<h2><span class="pt pt-h" data-pt="marcus"></span> Marcus Bell <span class="badge low">41</span></h2>
 <p class="muted">Senior Support Specialist · 6 years · ⚠ Flagged: low engagement</p>
 
 <details class="why"><summary>Why this score?</summary>
@@ -198,7 +199,7 @@ Renee
 
 
 :: LenaProfile
-<h2>Lena Ortiz <span class="badge high">81</span></h2>
+<h2><span class="pt pt-h" data-pt="lena"></span> Lena Ortiz <span class="badge high">81</span></h2>
 <p class="muted">Support Specialist II · 3 years</p>
 <details class="why"><summary>Why this score?</summary>
 <ul><li>▲ Active time: <b>91%</b></li><li>● Tickets closed: <b>221</b></li><li>● Average handle time: <b>9m</b></li></ul>
@@ -210,7 +211,7 @@ Renee
 
 
 :: TheoProfile
-<h2>Theo Park <span class="badge mid">73</span></h2>
+<h2><span class="pt pt-h" data-pt="theo"></span> Theo Park <span class="badge mid">73</span></h2>
 <p class="muted">Support Specialist II · 4 years · Escalations rotation</p>
 <details class="why"><summary>Why this score?</summary>
 <ul><li>▼ Average handle time: <b>22m</b></li><li>● Tickets closed: <b>176</b></li><li>▲ Active time: <b>93%</b></li></ul>
@@ -221,7 +222,7 @@ Renee
 
 
 :: AishaProfile
-<h2>Aisha Grant <span class="badge mid">66</span></h2>
+<h2><span class="pt pt-h" data-pt="aisha"></span> Aisha Grant <span class="badge mid">66</span></h2>
 <p class="muted">Support Specialist I · 1 year · Overnight shift (11 PM–7 AM)</p>
 <details class="why"><summary>Why this score?</summary>
 <ul><li>▼ Tickets closed: <b>121</b></li><li>▲ Active time: <b>95%</b></li><li>● Average handle time: <b>11m</b></li></ul>
@@ -267,6 +268,7 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 
 :: DanaShots
 <<if setup.spend("danaShots")>><<set $views++>><<run $viewed.push("Dana")>><</if>>
+<div class="art art-wide" data-art="screens"></div>
 <h2>Screenshots: Dana Reyes, Tuesday 10 AM to 2 PM</h2>
 <p class="logged">● Your access has been logged. Dana Reyes will be notified (Policy 4.2).</p>
 <div class="shots">
@@ -281,7 +283,7 @@ I would like to learn escalations eventually. Right now I can't afford the hit t
 
 :: TheoTalk
 <<spend "theo">>
-<h2>Slack: Theo Park</h2>
+<h2><span class="pt pt-s" data-pt="theo"></span> Slack: Theo Park</h2>
 <div class="chat">
 <div class="msg me">Hey Theo, got a minute? How does the queue actually work day to day?</div>
 <div class="msg them">honest answer?</div>
@@ -324,6 +326,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: MarcusShots
 <<if setup.spend("marcusShots")>><<set $views++>><<run $viewed.push("Marcus")>><</if>>
+<div class="art art-wide" data-art="screens"></div>
 <h2>Screenshots: Marcus Bell, Tuesday 1 PM to 5 PM</h2>
 <p class="logged">● Your access has been logged. Marcus Bell will be notified (Policy 4.2).</p>
 <div class="shots">
@@ -338,7 +341,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: PriyaTalk
 <<spend "priya">>
-<h2>Slack: Priya Shah</h2>
+<h2><span class="pt pt-s" data-pt="priya"></span> Slack: Priya Shah</h2>
 <div class="chat">
 <div class="msg them">sorry to DM out of nowhere. Marcus said not to say anything but</div>
 <div class="msg them">I heard raises are today and I saw his score on the team page</div>
@@ -356,6 +359,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: DanaCall
 <<spend "danaCall">>
+<div class="vcall"><span class="pt pt-call" data-pt="dana"></span><span class="rec">● LIVE</span></div>
 <h2>Video call: Dana Reyes</h2>
 <div class="chat">
 <div class="msg them"><b>Dana:</b> hi!! sorry, my camera's kind of blurry. is this about raises? am I in trouble?</div>
@@ -393,6 +397,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: MarcusCall
 <<spend "marcusCall">>
+<div class="vcall"><span class="pt pt-call" data-pt="marcus"></span><span class="rec">● LIVE</span></div>
 <h2>Video call: Marcus Bell</h2>
 <div class="chat">
 <div class="msg them"><b>Marcus:</b> hey, congrats on the new role. what's up?</div>
@@ -430,7 +435,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: LenaTalk
 <<spend "lena">>
-<h2>Slack: Lena Ortiz</h2>
+<h2><span class="pt pt-s" data-pt="lena"></span> Slack: Lena Ortiz</h2>
 <div class="chat">
 <div class="msg me">Hey Lena, quick question for raise day. How do you keep your numbers so steady?</div>
 <div class="msg them">lol is this a trick question</div>
@@ -540,7 +545,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<for _k range setup.order>>
 <<capture _k>>
 <div class="arow">
-  <span class="aname"><<print setup.names[_k]>> <span @class="'badge small ' + setup.band(_k)"><<print setup.scores[_k]>></span></span>
+  <span class="aname"><span class="pt pt-xs" @data-pt="_k"></span> <<print setup.names[_k]>> <span @class="'badge small ' + setup.band(_k)"><<print setup.scores[_k]>></span></span>
   <span class="actrl">
     <<link "−">><<run setup.adj(_k, -0.5)>><<goto "Allocate">><</link>>
     <b class="aval"><<print $raise[_k].toFixed(1)>></b>
@@ -591,6 +596,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <<set $meeting to true>>
 <<set _adj to setup.adjusted()>>
 <<set _flag to setup.flagged()>>
+<div class="art art-meet" data-art="meeting"></div>
 <h2>4:00 PM · Job Rate meeting</h2>
 <p class="muted">Present: Renee Walsh (People Ops), PulseScore Insight (on screen), and you.</p>
 
@@ -693,6 +699,7 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 :: NextQuarter [nohud]
 <<set _o to setup.outcome()>>
 <div class="report">
+<div class="art art-cal" data-art="later"></div>
 <p class="eyebrow">92 days later</p>
 <h1>Q1 Review: Tier 2 Support</h1>
 
@@ -764,12 +771,13 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 
 :: Reflection [nohud]
 <div class="reflect">
+<div class="art art-watch" data-art="watch"></div>
 <h1><<print ({accept: "Aligned", proof: "Approved", judgment: "On the Record"})[$path]>></h1>
 <p class="tag"><<print setup.endingLine()>></p>
 
-<p>In this game you had two kinds of information. PulseScore gave you <b>numbers</b>. They're consistent, but they can't see anything the program doesn't have a category for. Your own digging gave you <b>the human side</b>, which tells you more but is harder to defend and easier to be biased about. Neither one was simply right.</p>
+<p>So here's what we were going for. The whole game, you had two sources of information. PulseScore gave you <b>numbers</b>, which are consistent but only see what they were built to see. Talking to people and digging through tickets gave you <b>the human side</b>, which explained a lot more but was way harder to defend in front of HR (and honestly easier to be biased about too). We don't think either one is the answer on its own.</p>
 
-<p>Dana's fast tickets really did cut customer wait times. Marcus's calls really did keep the new hires from quitting. Since the pool was fixed, rewarding one of them took money from the other. And the only kind of proof HR would accept for the work the score missed was more watching.</p>
+<p>Both stories in the game are true at the same time. Dana's fast tickets really did bring wait times down, and Marcus's calls are a big reason Priya didn't quit. The pool was fixed, so helping one of them meant taking from the other. And every time you tried to prove the work the score missed, HR's answer was more watching.</p>
 
 <p>This playthrough you opened <b><<print $views>></b> employee screenshot file<<if $views isnot 1>>s<</if>> yourself<<if $pulled.length gt 0>>, and HR opened <b><<print $pulled.length>></b> more for you<</if>>.</p>
 
@@ -778,10 +786,10 @@ I'd rather they learn it right. If ticket count is what's needed, I can pick it 
 <li>When you trusted the score, whose work stopped counting? When you overrode it, whose work did you stop valuing?</li>
 <li>Was your judgment actually fairer than the algorithm, or just harder to check?</li>
 <li>If the only fix for a blind spot is watching people more, is that really a fix?</li>
-<li>What would a system like this miss about you at your future job?</li>
+<li>If your future job used something like PulseScore, what would it miss about you?</li>
 </ul>
 
-<p>Try playing again and make different choices. Trust the score, override it, or try to prove it wrong, and see who ends up paying for it each time.</p>
+<p>If you play again, try a different route (trust the score, override it, or try to prove it wrong) and pay attention to who gets hurt each time. It changes.</p>
 
 <p class="next"><<link "Play again">><<run Engine.restart()>><</link>> · [[Sources and design notes|Sources]]</p>
 </div>
@@ -832,6 +840,122 @@ $(document).on(':passagedisplay', function () {
     if ($fresh.length) { $hud.replaceWith($fresh); }
   }
 });
+/* ---- Illustrations: drawn as inline SVG so the game stays one self-contained file. ---- */
+setup.people = {
+  dana:   { bg: "#fde68a", skin: "#f1c27d", hair: "#3b2416", style: "long",  shirt: "#2563eb" },
+  lena:   { bg: "#bbf7d0", skin: "#e0ac69", hair: "#6b3f1d", style: "bun",   shirt: "#0f766e" },
+  theo:   { bg: "#c7d2fe", skin: "#f5d0a9", hair: "#111827", style: "short", shirt: "#475569", glasses: true },
+  aisha:  { bg: "#e9d5ff", skin: "#8d5524", hair: "#1f1308", style: "curly", shirt: "#7c3aed" },
+  marcus: { bg: "#fecaca", skin: "#a0673f", hair: "#1c1410", style: "buzz",  shirt: "#b45309", beard: true },
+  priya:  { bg: "#fbcfe8", skin: "#c68642", hair: "#120c0a", style: "long",  shirt: "#db2777" },
+  renee:  { bg: "#e2e8f0", skin: "#f3d4b4", hair: "#b45309", style: "bob",   shirt: "#334155", glasses: true }
+};
+
+setup.face = function (k) {
+  var p = setup.people[k];
+  var s = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">';
+  s += '<circle cx="32" cy="32" r="32" fill="' + p.bg + '"/>';
+  if (p.style === "long") s += '<path d="M17 31 C16 12 48 12 47 31 L49 50 L15 50 Z" fill="' + p.hair + '"/>';
+  if (p.style === "bob") s += '<path d="M18 30 C17 13 47 13 46 30 L47 40 L17 40 Z" fill="' + p.hair + '"/>';
+  if (p.style === "curly") s += '<path d="M16 34 C14 14 50 14 48 34 L47 42 L17 42 Z" fill="' + p.hair + '"/>';
+  s += '<rect x="28" y="37" width="8" height="9" rx="3" fill="' + p.skin + '"/>';
+  s += '<path d="M9 64 C11 49 21 44 32 44 C43 44 53 49 55 64 Z" fill="' + p.shirt + '"/>';
+  s += '<circle cx="32" cy="28" r="12" fill="' + p.skin + '"/>';
+  if (p.style === "long" || p.style === "bob") s += '<path d="M20 27 C20 15 44 15 44 27 C39 21 29 19 20 27 Z" fill="' + p.hair + '"/>';
+  if (p.style === "short") s += '<path d="M20 27 C18 13 46 13 44 27 C42 20 36 18 32 19 C27 18 22 21 20 27 Z" fill="' + p.hair + '"/>';
+  if (p.style === "bun") s += '<circle cx="32" cy="12" r="6" fill="' + p.hair + '"/><path d="M20 27 C20 14 44 14 44 27 C40 20 25 20 20 27 Z" fill="' + p.hair + '"/>';
+  if (p.style === "buzz") s += '<path d="M20.5 25 C21 14 43 14 43.5 25 C38 20 26 20 20.5 25 Z" fill="' + p.hair + '"/>';
+  if (p.style === "curly") {
+    [[21, 21], [26, 16.5], [32, 15], [38, 16.5], [43, 21], [19.5, 27], [44.5, 27]].forEach(function (c) {
+      s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="5.5" fill="' + p.hair + '"/>';
+    });
+  }
+  if (p.beard) s += '<path d="M20.5 30 C21 43 43 43 43.5 30 C41 37 23 37 20.5 30 Z" fill="' + p.hair + '"/>';
+  s += '<circle cx="27.5" cy="29" r="1.4" fill="#1f2937"/><circle cx="36.5" cy="29" r="1.4" fill="#1f2937"/>';
+  s += '<path d="M28.5 34 Q32 36.5 35.5 34" stroke="#7c2d12" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+  if (p.glasses) s += '<g fill="none" stroke="#1f2937" stroke-width="1.2"><circle cx="27.5" cy="29" r="3.6"/><circle cx="36.5" cy="29" r="3.6"/><path d="M31.1 29 L32.9 29"/></g>';
+  return s + '</svg>';
+};
+
+setup.scene = function (name) {
+  var S = '<svg xmlns="http://www.w3.org/2000/svg" ';
+  if (name === "title") {
+    return S + 'viewBox="0 0 320 170">' +
+      '<rect x="0" y="140" width="320" height="30" rx="4" fill="#e7d7c1"/>' +
+      '<rect x="78" y="22" width="164" height="104" rx="8" fill="#1e293b"/>' +
+      '<rect x="86" y="30" width="148" height="88" rx="3" fill="#f8fafc"/>' +
+      '<rect x="86" y="30" width="148" height="12" fill="#4f46e5"/>' +
+      '<circle cx="93" cy="36" r="2.4" fill="#fff"/>' +
+      '<rect x="94" y="50" width="70" height="7" rx="3" fill="#cbd5e1"/>' +
+      '<rect x="94" y="62" width="54" height="7" rx="3" fill="#e2e8f0"/>' +
+      '<rect x="98" y="104" width="12" height="8" fill="#ef4444"/><rect x="114" y="94" width="12" height="18" fill="#f59e0b"/>' +
+      '<rect x="130" y="84" width="12" height="28" fill="#22c55e"/><rect x="146" y="76" width="12" height="36" fill="#22c55e"/>' +
+      '<circle cx="204" cy="78" r="22" fill="#dcfce7" stroke="#16a34a" stroke-width="4"/>' +
+      '<text x="204" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#166534">94</text>' +
+      '<path d="M60 140 L260 140 L248 126 L72 126 Z" fill="#94a3b8"/>' +
+      '<rect x="262" y="98" width="30" height="34" rx="4" fill="#fef08a" transform="rotate(6 277 115)"/>' +
+      '<text x="277" y="114" text-anchor="middle" font-family="Comic Sans MS,Marker Felt,cursive" font-size="9" fill="#92400e" transform="rotate(6 277 115)">4:00</text>' +
+      '<text x="277" y="125" text-anchor="middle" font-family="Comic Sans MS,Marker Felt,cursive" font-size="7" fill="#92400e" transform="rotate(6 277 115)">raises!!</text>' +
+      '<rect x="24" y="106" width="26" height="30" rx="4" fill="#f97316"/><path d="M50 112 C60 112 60 128 50 128" stroke="#f97316" stroke-width="4" fill="none"/>' +
+      '<path d="M31 100 C29 94 35 92 33 86 M41 100 C39 94 45 92 43 86" stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+      '</svg>';
+  }
+  if (name === "meeting") {
+    var tile = function (x, inner, label) {
+      return '<rect x="' + x + '" y="8" width="96" height="72" rx="8" fill="#1e293b"/>' + inner +
+        '<rect x="' + (x + 5) + '" y="64" width="' + Math.min(86, Math.round(label.length * 4.4 + 10)) + '" height="12" rx="3" fill="rgba(0,0,0,.55)"/>' +
+        '<text x="' + (x + 10) + '" y="72.5" font-family="Arial,sans-serif" font-size="7.5" fill="#fff">' + label + '</text>';
+    };
+    var face = function (x) { return '<image x="' + (x + 26) + '" y="14" width="44" height="44" href="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(setup.face("renee")) + '"/>'; };
+    return S + 'viewBox="0 0 312 88">' +
+      tile(4, face(4), "Renee Walsh · HR") +
+      tile(108, '<circle cx="156" cy="36" r="20" fill="#4f46e5"/><text x="156" y="44" text-anchor="middle" font-size="22" fill="#fff">✦</text>', "PulseScore Insight") +
+      tile(212, '<circle cx="260" cy="30" r="10" fill="#64748b"/><path d="M240 58 C242 44 278 44 280 58 Z" fill="#64748b"/><circle cx="296" cy="16" r="3" fill="#ef4444"/>', "You") +
+      '</svg>';
+  }
+  if (name === "screens") {
+    return S + 'viewBox="0 0 220 70">' +
+      [0, 1, 2].map(function (i) {
+        var x = 4 + i * 72;
+        return '<rect x="' + x + '" y="6" width="66" height="46" rx="4" fill="#0f172a"/><rect x="' + (x + 4) + '" y="10" width="58" height="38" fill="#e2e8f0"/>' +
+          '<rect x="' + (x + 8) + '" y="15" width="30" height="4" fill="#94a3b8"/><rect x="' + (x + 8) + '" y="23" width="44" height="4" fill="#cbd5e1"/><rect x="' + (x + 8) + '" y="31" width="22" height="4" fill="#cbd5e1"/>' +
+          '<circle cx="' + (x + 56) + '" cy="15" r="2.6" fill="#ef4444"/><rect x="' + (x + 26) + '" y="52" width="14" height="8" fill="#334155"/>';
+      }).join("") + '</svg>';
+  }
+  if (name === "later") {
+    return S + 'viewBox="0 0 90 96">' +
+      '<rect x="6" y="14" width="78" height="78" rx="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>' +
+      '<rect x="6" y="14" width="78" height="22" rx="8" fill="#ef4444"/><rect x="6" y="28" width="78" height="8" fill="#ef4444"/>' +
+      '<rect x="24" y="6" width="6" height="16" rx="3" fill="#475569"/><rect x="60" y="6" width="6" height="16" rx="3" fill="#475569"/>' +
+      '<text x="45" y="31" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="11" fill="#fff">JAN</text>' +
+      '<text x="45" y="74" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="30" fill="#1e293b">+92</text>' +
+      '</svg>';
+  }
+  if (name === "watch") {
+    return S + 'viewBox="0 0 120 80">' +
+      '<rect x="10" y="6" width="100" height="62" rx="8" fill="#1e293b"/>' +
+      '<path d="M24 37 Q60 8 96 37 Q60 66 24 37 Z" fill="#f8fafc"/>' +
+      '<circle cx="60" cy="37" r="14" fill="#4f46e5"/><circle cx="60" cy="37" r="6" fill="#0f172a"/><circle cx="64" cy="33" r="2.5" fill="#fff"/>' +
+      '<rect x="48" y="68" width="24" height="8" fill="#334155"/>' +
+      '</svg>';
+  }
+  if (name === "mail") {
+    return S + 'viewBox="0 0 60 44"><rect x="2" y="4" width="56" height="38" rx="5" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/><path d="M4 8 L30 26 L56 8" fill="none" stroke="#6366f1" stroke-width="2.5"/><circle cx="52" cy="8" r="6" fill="#ef4444"/></svg>';
+  }
+  return "";
+};
+
+setup.drawArt = function (root) {
+  $(root || document).find("[data-pt]").each(function () {
+    var k = this.getAttribute("data-pt");
+    if (setup.people[k] && !this.firstChild) { this.innerHTML = setup.face(k); this.setAttribute("role", "img"); this.setAttribute("aria-label", "Portrait of " + k); }
+  });
+  $(root || document).find("[data-art]").each(function () {
+    if (!this.firstChild) { this.innerHTML = setup.scene(this.getAttribute("data-art")); this.setAttribute("role", "img"); this.setAttribute("aria-hidden", "true"); }
+  });
+};
+$(document).on(":passagedisplay", function () { setup.drawArt("#passages"); });
+
 Config.history.controls = false;
 Config.history.maxStates = 1;
 Config.saves.maxSlotSaves = 0;
@@ -999,7 +1123,7 @@ setup.argument = function (k) {
     mentor: '<div class="msg them"><b>Renee:</b> I believe you. But if it isn\'t logged, it didn\'t happen, as far as the system goes. That\'s not me being cold. That\'s just how a 400-person company works.</div><div class="msg bot"><b>Insight:</b> Training activities are not currently a scoring category. Would you like to suggest one? Feature requests are reviewed quarterly! ✨</div>',
     easy: '<div class="msg them"><b>Renee:</b> Okay, but is that wrong? Somebody has to answer the password resets. Customers loved her. You\'re kind of punishing her for being efficient.</div><div class="msg bot"><b>Insight:</b> Ticket difficulty is not a PulseScore factor. All customers deserve fast service. 🙂</div>',
     night: '<div class="msg them"><b>Renee:</b> Huh. Yeah, that one\'s fair, honestly. The model doesn\'t split by shift yet. It\'s on the roadmap. I still need it documented though.</div>',
-    bias: '<div class="msg them"><b>Renee:</b> I mean… it\'s the same formula for everyone. That\'s the definition of not biased, right?</div><div class="msg bot"><b>Insight:</b> PulseScore applies identical weights to every employee. Consistency is fairness. ✓</div><div class="msg me"><i>Same formula. Different jobs. You don\'t say it out loud.</i></div>',
+    bias: '<div class="msg them"><b>Renee:</b> I mean… it\'s the same formula for everyone. That\'s the definition of not biased, right?</div><div class="msg bot"><b>Insight:</b> PulseScore applies identical weights to every employee. Consistency is fairness. ✓</div><div class="msg me"><i>Same formula, sure. But they don\'t do the same job. You keep that one to yourself.</i></div>',
     gaming: '<div class="msg them"><b>Renee:</b> Wait, seriously? …Okay, please don\'t put that in writing. If that gets out, IT is going to want to install even more tracking.</div>'
   }[k];
   return me + r;
@@ -1054,15 +1178,15 @@ setup.endingLine = function () {
   var v = State.variables, o = setup.outcome();
   if (v.path === "accept") {
     return v.reverted
-      ? "You saw what the score was missing, and you went with the score anyway."
-      : "You trusted the score. The numbers went up, but something else went down.";
+      ? "You figured out what the score was missing, then signed off on it anyway."
+      : "You went with the score. The dashboard looks great. The team, not so much.";
   }
   if (v.path === "proof") {
     return o.coach === "captured"
-      ? "You got the hidden work noticed, and now it gets measured, timed, and logged."
-      : "You proved your point the only way the system would accept, by watching people more.";
+      ? "Marcus's work finally counts. It also gets timed and logged now."
+      : "You won the argument, but only by watching people more.";
   }
-  return "You went with your gut and put your name on it. Now you're the one getting scored.";
+  return "You trusted your gut and signed your name to it. Turns out you get scored too.";
 };
 
 setup.confetti = function () {
@@ -1207,3 +1331,21 @@ table.data th { color: var(--muted); font-weight: 600; }
   .arow { grid-template-columns: 1fr auto; }
   .arec { grid-column: 1 / -1; }
 }
+
+/* ---- illustrations ---- */
+.pt { display: inline-block; width: 2.4em; height: 2.4em; border-radius: 50%; overflow: hidden; vertical-align: middle; flex: none; }
+.pt svg, .art svg { display: block; width: 100%; height: 100%; }
+.avatar.pt { background: none; }
+.pt-h { width: 1.6em; height: 1.6em; margin-right: .2em; }
+.pt-s { width: 1.3em; height: 1.3em; margin-right: .25em; }
+.pt-xs { width: 1.5em; height: 1.5em; margin-right: .3em; }
+.vcall { position: relative; background: #1e293b; border-radius: 12px; height: 140px; display: grid; place-items: center; margin: .5em 0 1em; }
+.vcall .pt-call { width: 104px; height: 104px; filter: blur(.4px); }
+.vcall .rec { position: absolute; top: 8px; right: 12px; color: #fca5a5; font-size: .75em; font-weight: 700; letter-spacing: .05em; }
+.art { margin: 0 auto .6em; }
+.art-title { width: min(340px, 90%); aspect-ratio: 320 / 170; }
+.art-mail { width: 52px; height: 38px; margin: 0 0 .5em; }
+.art-wide { width: min(300px, 90%); aspect-ratio: 220 / 70; margin-left: 0; }
+.art-meet { width: min(420px, 100%); aspect-ratio: 312 / 88; margin-left: 0; }
+.art-cal { width: 70px; aspect-ratio: 90 / 96; margin-left: 0; }
+.art-watch { width: 110px; aspect-ratio: 120 / 80; }
